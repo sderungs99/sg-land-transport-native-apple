@@ -28,6 +28,7 @@
     },
     { "kind": "folder", "path": "SGLandTransportTests", "target-membership": [ "SGLandTransportTests" ] },
     { "kind": "folder", "path": "SGLandTransportUITests", "target-membership": [ "SGLandTransportUITests" ] },
+    { "path": "AppIcon.icon", "target-membership": [ "SGLandTransport/resources" ] },
     {
       "kind": "group",
       "name": "Products",
