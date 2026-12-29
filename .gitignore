@@ -1,5 +1,5 @@
 .DS_Store
 xcuserdata/
 DerivedData/
-# Holds the LTA DataMall key. Copy src/Secrets.example.xcconfig to create it.
-src/Secrets.xcconfig
+# Holds the LTA DataMall key during an Xcode Cloud archive
+src/ci_scripts/datamall-key

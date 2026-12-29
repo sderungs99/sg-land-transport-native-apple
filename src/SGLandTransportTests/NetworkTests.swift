@@ -103,6 +103,14 @@ struct NetworkTests {
     func errorMessages(error: DataMallError, message: String) {
         #expect(error.localizedDescription == message)
     }
+
+    @Test func aBuildWithoutAKeySendsNoRequest() async {
+        let client = DataMallClient(apiKey: "") { _ in
+            Issue.record("Sent a request without a key")
+            throw URLError(.badURL)
+        }
+        await #expect(throws: DataMallError.missingKey) { try await client.arrivals(atStop: "01012") }
+    }
 }
 
 /// Answers like DataMall, 500 rows at a time.

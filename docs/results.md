@@ -10,7 +10,7 @@ Measured on 29 December 2026 against live LTA DataMall data. Behaviour by behavi
 | Firebase Analytics, Crashlytics, Performance, Remote Config | Removed | Sascha |
 | iCloud and push capabilities | Removed | Sascha |
 | Animated city header | Rebuilt with Core Animation, no dependency | Sascha |
-| API key | `src/Secrets.xcconfig`, ignored by git | Sascha |
+| API key | Login keychain on a Mac, secret variable in Xcode Cloud. See [datamall-key.md](datamall-key.md) | Sascha |
 | Storage | SQLite | Prototype below |
 | First launch | Data ships inside the app and is refreshed after 30 days | Prototype below |
 | Favourites refresh | One request per stop, at most 4 at a time | Prototype below |
@@ -112,7 +112,7 @@ Release build, iOS 27.3 simulator.
 
 ## Tests
 
-- 37 unit tests, on iPhone with iOS 27.3. The first 36 also passed on iOS 26.5.
+- 38 unit tests, on iPhone with iOS 27.3. The first 36 also passed on iOS 26.5.
 - 21 flow tests, on iPhone (iOS 26.5) and iPad (iOS 27.3). `testLocationNotFound` came later and ran on iPhone (iOS 27.3) only.
 - 5 accessibility tests: light on iPad, dark and Search on iPhone and iPad, largest text and text growth on iPhone.
 
@@ -128,7 +128,7 @@ Release build, iOS 27.3 simulator.
 
 ## Before a release
 
-- Archive on a Mac that has `src/Secrets.xcconfig`. Without it, for example in Xcode Cloud, the build fails. A wrong key is not detected.
+- Archive with a DataMall key, see [datamall-key.md](datamall-key.md). Without one, the archive fails. A well-formed key that DataMall rejects is not detected.
 - Decide on the app icon. The three circles in this project are not the map pin of the current app.
 - Run `tools/build_snapshot.py` so that the bundled data is recent.
 - Update the App Store privacy label, because Firebase is gone.

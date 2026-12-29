@@ -1,7 +1,6 @@
-"""Reads the DataMall key from src/Secrets.xcconfig and calls the API. Never prints the key."""
-import json, pathlib, re, ssl, time, urllib.error, urllib.parse, urllib.request
+"""Reads the DataMall key from the login keychain, like the app build, and calls the API. Never prints the key."""
+import json, ssl, subprocess, time, urllib.error, urllib.parse, urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://datamall2.mytransport.sg/ltaodataservice"
 PAGE = 500
 # python.org builds of Python ship without root certificates, so use the ones in macOS.
@@ -9,11 +8,10 @@ TLS = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
 
 
 def key():
-    text = (ROOT / "src/Secrets.xcconfig").read_text()
-    match = re.search(r"^\s*LTA_DATAMALL_API_KEY\s*=\s*(\S+)\s*$", text, re.M)
-    if not match or match[1] == "your-key":
-        raise SystemExit("src/Secrets.xcconfig has no LTA_DATAMALL_API_KEY")
-    return match[1]
+    found = subprocess.run(["security", "find-generic-password", "-s", "lta-datamall-api-key", "-w"], capture_output=True, text=True)
+    if not found.stdout.strip():
+        raise SystemExit(f"No LTA DataMall key. security exited with {found.returncode}. {found.stderr.strip()} Run this and paste the key: security add-generic-password -U -a datamall -s lta-datamall-api-key -w")
+    return found.stdout.strip()
 
 
 def get(path, _key=None, retries=3, **params):

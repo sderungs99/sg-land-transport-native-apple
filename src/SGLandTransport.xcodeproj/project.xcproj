@@ -1,8 +1,8 @@
 {
   "default-configuration": "Release",
   "configurations": [
-    { "name": "Debug", "file": "Config.xcconfig" },
-    { "name": "Release", "file": "Config.xcconfig" },
+    "Debug",
+    "Release",
   ],
   "localizations": {
     "development": "en",
@@ -11,8 +11,8 @@
     ],
   },
   "files": [
-    { "path": "Config.xcconfig" },
-    { "path": "Secrets.xcconfig" },
+    { "path": "bundle-key.sh" },
+    { "kind": "folder", "path": "ci_scripts" },
     {
       "kind": "folder",
       "path": "SGLandTransport",
@@ -50,6 +50,20 @@
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "script",
+          "name": "Bundle DataMall Key",
+          "run-on-every-build": true,
+          "input-paths": [
+            "$(SRCROOT)/bundle-key.sh",
+            "$(SRCROOT)/ci_scripts/datamall-key",
+          ],
+          "output-paths": [
+            "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/DataMallKey.txt",
+          ],
+          "shell": "/bin/sh",
+          "script": "/bin/sh \"$SCRIPT_INPUT_FILE_0\"",
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
