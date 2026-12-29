@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// The skyline and its motion. tools/city-header makes CityArt.json from the Flutter app's Flare file.
+/// The skyline and its motion. CityArt.json was converted once from the Flutter app's Flare file, with the exporter in commit 7aaf1e8.
 nonisolated struct CityArt: Decodable {
     let size: CGSize
     let duration: TimeInterval
