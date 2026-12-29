@@ -1,0 +1,2 @@
+// Without Secrets.xcconfig the app builds, and every request fails with a clear message.
+#include? "Secrets.xcconfig"

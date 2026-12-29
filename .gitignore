@@ -1,0 +1,5 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+# Holds the LTA DataMall key. Copy src/Secrets.example.xcconfig to create it.
+src/Secrets.xcconfig
