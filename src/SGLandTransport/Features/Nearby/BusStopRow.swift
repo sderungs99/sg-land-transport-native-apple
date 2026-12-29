@@ -7,10 +7,10 @@ struct BusStopRow: View {
 
     var body: some View {
         LabeledContent {
-            if let metres { Text(metres.asMetres) }
+            if let metres { Text(metres.asMetres).foregroundStyle(.detail) }
         } label: {
             Text(stop.name.highlighting(highlight))
-            Text("\(stop.code) | \(stop.road)".highlighting(highlight))
+            Text("\(stop.code) | \(stop.road)".highlighting(highlight)).foregroundStyle(.detail)
         }
     }
 }

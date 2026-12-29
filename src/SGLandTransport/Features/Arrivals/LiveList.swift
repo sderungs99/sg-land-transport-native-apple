@@ -1,36 +1,34 @@
 import SwiftUI
 
 /// A list of live data with its loading, empty and error states.
-struct LiveList<Value: Collection, Rows: View, Empty: View>: View {
+struct LiveList<Value: Collection, Header: View, Rows: View>: View {
     let data: LiveData<Value>
     let refresh: () async -> Void
+    @ViewBuilder let header: Header
     @ViewBuilder let rows: (Value) -> Rows
-    @ViewBuilder let empty: Empty
 
     var body: some View {
-        if let value = data.value {
-            List {
+        List {
+            header
+            if let value = data.value {
                 if let failure = data.failure, let loadedAt = data.loadedAt {
                     StaleNotice(failure: failure, loadedAt: loadedAt, retry: refresh)
                 }
-                if value.isEmpty {
-                    empty
-                } else {
-                    rows(value)
+                rows(value)
+            } else if let failure = data.failure {
+                ContentUnavailableView {
+                    Label("Can't Load Arrivals", systemImage: "wifi.exclamationmark")
+                } description: {
+                    Text(failure)
+                } actions: {
+                    RetryButton(retry: refresh)
                 }
+                .asListMessage()
+            } else {
+                ProgressView().asListMessage()
             }
-            .refreshable { await refresh() }
-        } else if let failure = data.failure {
-            ContentUnavailableView {
-                Label("Can't Load Arrivals", systemImage: "wifi.exclamationmark")
-            } description: {
-                Text(failure)
-            } actions: {
-                RetryButton(retry: refresh)
-            }
-        } else {
-            ProgressView()
         }
+        .refreshable { await refresh() }
     }
 }
 

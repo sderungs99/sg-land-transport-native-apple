@@ -17,19 +17,22 @@ struct NearbyScreen: View {
         }
     }
 
-    @ViewBuilder private var content: some View {
-        switch location.state {
-        case .searching:
-            ProgressView("Looking for nearby bus stops...")
-        case .unavailable:
-            LocationUnavailableView()
-        case .at(let position):
-            NearbyList(stops: app.network.stops(of: position))
+    private var content: some View {
+        List {
+            CityHeaderSection()
+            switch location.state {
+            case .searching:
+                ProgressView("Looking for nearby bus stops...").asListMessage()
+            case .unavailable:
+                LocationUnavailableView().asListMessage()
+            case .at(let position):
+                NearbyStops(stops: app.network.stops(of: position))
+            }
         }
     }
 }
 
-private struct NearbyList: View {
+private struct NearbyStops: View {
     let stops: [NearbyStop]
 
     var body: some View {
@@ -37,10 +40,13 @@ private struct NearbyList: View {
             ContentUnavailableView(
                 "No Bus Stops Nearby", systemImage: "mappin.slash", description: Text("There are no bus stops within 500 m of you.")
             )
+            .asListMessage()
         } else {
-            List(stops) { nearby in
-                NavigationLink(value: nearby.stop) {
-                    BusStopRow(stop: nearby.stop, metres: nearby.metres)
+            Section {
+                ForEach(stops) { nearby in
+                    NavigationLink(value: nearby.stop) {
+                        BusStopRow(stop: nearby.stop, metres: nearby.metres)
+                    }
                 }
             }
         }

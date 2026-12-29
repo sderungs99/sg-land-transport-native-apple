@@ -16,7 +16,7 @@ struct LoadLegend: View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach([ServiceArrivals.Load.seats, .standing, .limitedStanding], id: \.self) { load in
                 Label {
-                    Text(load.name)
+                    Text(load.name).foregroundStyle(.detail)
                 } icon: {
                     LoadSymbol(load: load)
                 }

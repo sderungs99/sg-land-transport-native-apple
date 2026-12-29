@@ -24,23 +24,27 @@ struct FavoritesScreen: View {
 
     @ViewBuilder private var content: some View {
         if favorites.services.isEmpty {
-            ContentUnavailableView(
-                "No Favorites", systemImage: "heart",
-                description: Text("Tap the favorites icon on any bus arrival to add a bus to your favorites")
-            )
+            List {
+                CityHeaderSection()
+                ContentUnavailableView(
+                    "No Favorites", systemImage: "heart",
+                    description: Text("Tap the favorites icon on any bus arrival to add a bus to your favorites")
+                )
+                .asListMessage()
+            }
         } else {
-            LiveList(data: arrivals, refresh: refresh) { board in
+            LiveList(data: arrivals, refresh: refresh) {
+                CityHeaderSection()
+            } rows: { board in
                 ForEach(FavoriteGroup.groups(of: favorites.services, board: board, from: location.position, in: app.network)) { group in
                     Section {
                         ForEach(group.services) { service in
                             ArrivalRow(stop: group.stop, arrivals: service, now: arrivals.checkedAt) { selection = $0 }
                         }
                     } header: {
-                        BusStopRow(stop: group.stop, metres: group.metres)
+                        BusStopRow(stop: group.stop, metres: group.metres).foregroundStyle(.primary)
                     }
                 }
-            } empty: {
-                EmptyView()
             }
         }
     }

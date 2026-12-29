@@ -41,6 +41,27 @@ struct NetworkTests {
         #expect(trips.allSatisfy { $0.stops.first?.code == "14389" && $0.stops.last?.code == "14009" })
     }
 
+    @Test func aLoopServiceDoesNotEndWhenItPassesItsTerminal() throws {
+        // 293 starts at 75009, passes it as its 19th stop and ends there as its 41st.
+        let trip = try #require(network.trip(of: "293", from: "75009", heading: .init(stopCode: "75009", stopName: nil, visit: 1)))
+        #expect(trip.stops.count == 41)
+    }
+
+    @Test func anOpenCopySurvivesItsFileBeingReplaced() async throws {
+        let bundled = NetworkFiles().bundled
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (file, newer) = (folder.appending(path: "a.sqlite"), folder.appending(path: "b.sqlite"))
+        try FileManager.default.copyItem(at: bundled, to: file)
+        try FileManager.default.copyItem(at: bundled, to: newer)
+
+        let open = try NetworkDatabase(url: file)
+        _ = try FileManager.default.replaceItemAt(file, withItemAt: newer)
+        try await Task.sleep(for: .milliseconds(200)) // SQLite learns about the change from a file system event.
+        #expect(open.counts().stops > 5_000)
+    }
+
     @Test func anUnknownServiceHasNoTrip() {
         #expect(network.trip(of: "none", from: "01012", heading: .init(stopCode: "22199", stopName: nil, visit: 1)) == nil)
     }

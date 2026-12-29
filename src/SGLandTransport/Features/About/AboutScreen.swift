@@ -11,17 +11,19 @@ struct AboutScreen: View {
         NavigationStack {
             List {
                 Section {
-                    LabeledContent("Version", value: version)
+                    LabeledContent("Version") { Text(version).foregroundStyle(.detail) }
                 } header: {
-                    Text("free | ad-free | open-source").textCase(nil)
+                    Text("free | ad-free | open-source").foregroundStyle(.detail)
                 } footer: {
-                    Text("An open-source project using [LTA Data Mall](https://datamall.lta.gov.sg/content/datamall/en.html) to facilitate usage of public and private transport in Singapore.")
+                    Text("An open-source project using [LTA Data Mall](https://datamall.lta.gov.sg/content/datamall/en.html) to facilitate usage of public and private transport in Singapore.").foregroundStyle(.detail)
                 }
-                Section("Official Links") {
+                Section {
                     AboutLink(title: "Website", address: "sglandtransport.app", url: "https://sglandtransport.app")
                     AboutLink(title: "Twitter", address: "@sgltapp", url: "https://twitter.com/sgltapp")
                     AboutLink(title: "Facebook", address: "sglandtransportapp", url: "https://www.facebook.com/sglandtransportapp")
                     AboutLink(title: "GitHub", address: "bytecrumbs/sglandtransport", url: "https://github.com/bytecrumbs/sglandtransport")
+                } header: {
+                    Text("Official Links").foregroundStyle(.detail)
                 }
                 Section {
                     AboutLink(title: "Privacy Policy", address: "sglandtransport.app/about", url: "https://sglandtransport.app/about")
@@ -46,7 +48,11 @@ private struct AboutLink: View {
     var body: some View {
         if let destination = URL(string: url) {
             Link(destination: destination) {
-                LabeledContent(title, value: address)
+                LabeledContent {
+                    Text(address).foregroundStyle(.detail)
+                } label: {
+                    Label(title, systemImage: "arrow.up.right").foregroundStyle(Color.primary, .tint)
+                }
             }
         }
     }

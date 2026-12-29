@@ -9,8 +9,11 @@ nonisolated final class NetworkDatabase: Sendable {
     let version: Int
 
     init(url: URL) throws {
-        connection = try Self.open(url, flags: SQLITE_OPEN_READONLY)
+        // SQLite stops reading a file that is replaced while open, which is what a refresh does. A copy in memory (1.5 MB) avoids that.
+        let file = try Data(contentsOf: url)
+        connection = try Self.open(":memory:", flags: SQLITE_OPEN_READWRITE)
         do {
+            try Self.load(file, into: connection)
             version = try Self.rows(connection, "PRAGMA user_version") { $0.int(0) }.first ?? 0
             guard let seconds = try Self.rows(connection, "SELECT downloadedAt FROM source", read: { $0.double(0) }).first else {
                 throw DatabaseError(message: "No download date")
@@ -59,10 +62,10 @@ nonisolated final class NetworkDatabase: Sendable {
 
     /// The trip that a bus with this heading is making from the stop onwards.
     func trip(of service: String, from stopCode: String, heading: ServiceArrivals.Heading) -> Trip? {
-        // Each time the service calls at the stop, with the next time it calls at the heading, if it does.
+        // Each time the service calls at the stop, with the last time it calls at the heading, if it does. Some loops pass their terminal halfway.
         let calls = rows("""
             SELECT direction, sequence,
-              (SELECT min(sequence) FROM call AS later
+              (SELECT max(sequence) FROM call AS later
                WHERE later.service = call.service AND later.direction = call.direction
                  AND later.stop = ?3 AND later.sequence > call.sequence)
             FROM call WHERE service = ?1 AND stop = ?2 ORDER BY direction, sequence
@@ -92,7 +95,7 @@ nonisolated final class NetworkDatabase: Sendable {
 
     /// Fills a copy of a database with new rows. The caller moves the finished file into place.
     static func replaceRows(in url: URL, stops: [BusStop], services: [BusService], calls: [RouteCall], downloadedAt: Date) throws {
-        let connection = try open(url, flags: SQLITE_OPEN_READWRITE)
+        let connection = try open(url.path(percentEncoded: false), flags: SQLITE_OPEN_READWRITE)
         defer { sqlite3_close_v2(connection) }
         try rows(connection, "BEGIN") { _ in }
         for table in ["stop", "service", "call", "source"] { try rows(connection, "DELETE FROM \(table)") { _ in } }
@@ -118,14 +121,26 @@ nonisolated final class NetworkDatabase: Sendable {
 
     private static let stopColumns = "stop.code, stop.road, stop.name, stop.latitude, stop.longitude"
 
-    private static func open(_ url: URL, flags: Int32) throws -> OpaquePointer {
+    private static func open(_ path: String, flags: Int32) throws -> OpaquePointer {
         var connection: OpaquePointer?
-        let result = sqlite3_open_v2(url.path(percentEncoded: false), &connection, flags | SQLITE_OPEN_FULLMUTEX, nil)
+        let result = sqlite3_open_v2(path, &connection, flags | SQLITE_OPEN_FULLMUTEX, nil)
         guard result == SQLITE_OK, let connection else {
             sqlite3_close_v2(connection)
             throw DatabaseError(message: String(cString: sqlite3_errstr(result)))
         }
         return connection
+    }
+
+    private static func load(_ file: Data, into connection: OpaquePointer) throws {
+        let size = sqlite3_int64(file.count)
+        guard !file.isEmpty, let bytes = sqlite3_malloc64(sqlite3_uint64(size)) else { throw DatabaseError(message: "Empty file") }
+        file.copyBytes(to: UnsafeMutableRawBufferPointer(start: bytes, count: file.count))
+        // SQLite frees the bytes, also when this fails.
+        let result = sqlite3_deserialize(
+            connection, "main", bytes.assumingMemoryBound(to: UInt8.self), size, size,
+            UInt32(SQLITE_DESERIALIZE_READONLY | SQLITE_DESERIALIZE_FREEONCLOSE)
+        )
+        guard result == SQLITE_OK else { throw DatabaseError(message: String(cString: sqlite3_errstr(result))) }
     }
 
     /// For reading. The file was checked when it was opened, so a failure here is a mistake in the SQL.

@@ -36,7 +36,7 @@ private struct ArrivalSummary: View {
             }
             switch arrivals.status {
             case .operating(_, let buses): BusTimes(buses: buses, now: now)
-            case .notInOperation: Text("Not In Operation").foregroundStyle(.secondary)
+            case .notInOperation: Text("Not In Operation").foregroundStyle(.detail)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -46,7 +46,7 @@ private struct ArrivalSummary: View {
     @ViewBuilder private var title: some View {
         Text(arrivals.service).font(.title3.bold()).accessibilityLabel("Bus \(arrivals.service)")
         if let name = arrivals.heading?.stopName {
-            Text("to \(name)").foregroundStyle(.secondary)
+            Text("to \(name)").foregroundStyle(.detail)
         }
     }
 }
@@ -84,7 +84,7 @@ private struct BusTime: View {
             .accessibilityElement()
             .accessibilityLabel(bus.load.map { Text("\(countdown.spoken), \(Text($0.name))") } ?? countdown.spoken)
         } else {
-            Text("n/a").foregroundStyle(.secondary).accessibilityLabel("No estimate")
+            Text("n/a").foregroundStyle(.detail).accessibilityLabel("No estimate")
         }
     }
 }

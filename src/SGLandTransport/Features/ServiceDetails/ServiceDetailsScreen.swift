@@ -39,20 +39,22 @@ private struct ServiceFacts: View {
 
     var body: some View {
         Section {
-            LabeledContent("Operator", value: service.operatorCode)
-            LabeledContent("Category", value: service.category)
+            LabeledContent("Operator") { Text(service.operatorCode).foregroundStyle(.detail) }
+            LabeledContent("Category") { Text(service.category).foregroundStyle(.detail) }
         }
-        Section("Frequency") {
+        Section {
             LabeledContent("From 06:30 to 08:30") { frequency(service.frequency.morningPeak) }
             LabeledContent("From 08:31 to 16:59") { frequency(service.frequency.daytime) }
             LabeledContent("From 17:00 to 19:00") { frequency(service.frequency.eveningPeak) }
             LabeledContent("After 19:00") { frequency(service.frequency.night) }
+        } header: {
+            Text("Frequency").foregroundStyle(.detail)
         }
     }
 
     /// DataMall sends "-" when the service does not run in that period.
-    private func frequency(_ minutes: String) -> Text {
-        minutes.contains(where: \.isNumber) ? Text("\(minutes) mins") : Text("n/a")
+    private func frequency(_ minutes: String) -> some View {
+        (minutes.contains(where: \.isNumber) ? Text("\(minutes) mins") : Text("n/a")).foregroundStyle(.detail)
     }
 }
 
@@ -61,9 +63,9 @@ private struct RouteSection: View {
     let open: (BusStop) -> Void
 
     var body: some View {
-        Section("Route") {
+        Section {
             if trip.previousStops > 0 {
-                Text("^[\(trip.previousStops) previous stop](inflect: true)").foregroundStyle(.secondary)
+                Text("^[\(trip.previousStops) previous stop](inflect: true)").foregroundStyle(.detail)
             }
             // A loop service can call at the same stop twice, so the position is the identity.
             ForEach(Array(trip.stops.enumerated()), id: \.offset) { _, stop in
@@ -72,6 +74,8 @@ private struct RouteSection: View {
                 }
                 .tint(.primary)
             }
+        } header: {
+            Text("Route").foregroundStyle(.detail)
         }
     }
 }

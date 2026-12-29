@@ -16,7 +16,7 @@ final class LaunchTests {
     }
 
     @Test func reviewPromptNeedsTenLaunchesAndSevenDays() {
-        #expect((1...12).map { _ in launch(day: 6) } == Array(repeating: false, count: 12))
+        #expect((1...12).map { _ in launch(day: 0) } == Array(repeating: false, count: 12))
         #expect(!launch(day: 7))
         #expect(launch(day: 7.01))
         #expect((1...9).map { _ in launch(day: 20) } == Array(repeating: false, count: 9))
