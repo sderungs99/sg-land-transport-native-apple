@@ -8,11 +8,16 @@ nonisolated struct DataMallClient: Sendable {
     let apiKey: String
 
     init(
-        apiKey: String = Bundle.main.object(forInfoDictionaryKey: "LTADataMallAPIKey") as? String ?? "",
+        apiKey: String = bundledKey,
         load: @escaping @Sendable (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession.shared.data(for: $0) }
     ) {
         self.apiKey = apiKey
         self.load = load
+    }
+
+    /// The build phase in bundle-key.sh writes this file. It is empty when the Mac has no key.
+    private static var bundledKey: String {
+        Bundle.main.url(forResource: "DataMallKey", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
     }
 
     func stops(skip: Int) async throws -> [BusStop] {
