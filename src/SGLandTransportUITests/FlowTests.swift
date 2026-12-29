@@ -83,11 +83,45 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
     }
 
-    func testPullToRefresh() throws {
-        let app = try TestApp()
-        app.openHotelGrandPacific()
+    func testFavouritesOfflineRetry() throws {
+        var scenario = TestApp.Scenario()
+        scenario.failures = 1
+        scenario.stored = ["flutter.favouriteServiceNoKey": ["01012~7"]]
+        let app = try TestApp(scenario)
+        app.tapButton("Favorite Buses")
+        XCTAssertTrue(app.shows("No Internet connectivity"))
+        app.tapButton("Retry")
         XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
-        app.ui.swipeDown(velocity: .slow)
+    }
+
+    func testLoading() throws {
+        var scenario = TestApp.Scenario()
+        scenario.isStuck = true
+        scenario.stored = ["flutter.favouriteServiceNoKey": ["01012~7"]]
+        let app = try TestApp(scenario)
+        XCTAssertTrue(app.shows("Looking for nearby bus stops..."))
+        app.tapButton("Favorite Buses")
+        XCTAssertTrue(app.ui.activityIndicators.firstMatch.waitForExistence(timeout: 5))
+        app.tapButton("Search")
+        let field = app.ui.searchFields["Search for bus stops"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("grand pac")
+        app.openHotelGrandPacific()
+        XCTAssertTrue(app.ui.navigationBars["Hotel Grand Pacific"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.ui.activityIndicators.firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func testPullToRefresh() throws {
+        // The first request fails. Pulling succeeds well before the next automatic one after 20 s.
+        var scenario = TestApp.Scenario()
+        scenario.failures = 1
+        let app = try TestApp(scenario)
+        app.openHotelGrandPacific()
+        XCTAssertTrue(app.shows("No Internet connectivity"))
+        let list = app.ui.collectionViews.firstMatch
+        list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+            .press(forDuration: 0.05, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)))
         XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
     }
 

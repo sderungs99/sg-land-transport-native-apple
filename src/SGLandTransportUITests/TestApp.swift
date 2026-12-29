@@ -9,6 +9,7 @@ struct TestApp {
         var now = Date(timeIntervalSince1970: 1_798_523_467)
         var arrivals = TestApp.recorded
         var failures = 0
+        var isStuck = false
         /// Bras Basah Complex. `nil` uses Core Location.
         var position: [Double]? = [1.29685, 103.853]
         var isLocationOff = false

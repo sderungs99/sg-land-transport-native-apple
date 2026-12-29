@@ -8,6 +8,8 @@ struct UITestScenario: Codable {
     var arrivals: [String: String] = [:]
     /// The number of requests that fail before DataMall can be reached.
     var failures = 0
+    /// Requests and the position never arrive.
+    var isStuck = false
     /// `nil` uses Core Location.
     var position: [Double]?
     var isLocationOff = false
@@ -28,14 +30,16 @@ struct UITestScenario: Codable {
             stored.forEach { defaults.set($1, forKey: $0) }
         }
         let failures = FailureCount(failures)
-        let client = DataMallClient(apiKey: "test") { [arrivals] request in
+        let client = DataMallClient(apiKey: "test") { [arrivals, isStuck] request in
+            if isStuck { try await Task.sleep(for: .seconds(3600)) }
             if await failures.next() { throw URLError(.notConnectedToInternet) }
             let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)!.queryItems ?? []
             let stop = query.first { $0.name == "BusStopCode" }?.value ?? ""
             let body = arrivals[stop] ?? #"{"Services":[]}"#
             return (Data(body.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
         }
-        let location = isLocationOff ? UserLocation { .init { $0.yield(.unavailable) } }
+        let location = isStuck ? UserLocation { .init { _ in } }
+            : isLocationOff ? UserLocation { .init { $0.yield(.unavailable) } }
             : position.map { position in
                 UserLocation { .init { $0.yield(.at(Coordinate(latitude: position[0], longitude: position[1]))) } }
             } ?? UserLocation()

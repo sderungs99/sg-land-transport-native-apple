@@ -10,19 +10,21 @@ final class AccessibilityTests: XCTestCase {
     /// The device has to be in dark mode already: xcrun simctl ui <device> appearance dark
     func testDark() throws {
         try XCTSkipUnless(XCUIDevice.shared.appearance == .dark, "The device is in light mode")
-        try auditScreens()
+        try auditScreens(isDark: true)
     }
 
     func testLargestText() throws {
         try auditScreens(arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
     }
 
-    private func auditScreens(arguments: [String] = []) throws {
+    private func auditScreens(arguments: [String] = [], isDark: Bool = false) throws {
         var scenario = TestApp.Scenario()
         scenario.stored = ["flutter.favouriteServiceNoKey": ["01012~7", "14381~123"]]
         let app = try TestApp(scenario, arguments: arguments)
 
         XCTAssertTrue(app.shows("Hotel Grand Pacific"))
+        // A simulator can report dark mode while its apps stay light.
+        XCTAssertEqual(UIImage.averageBrightness(of: app.ui.screenshot().image) < 0.4, isDark, "Dark mode")
         try audit(app, "Nearby")
         app.openHotelGrandPacific()
         XCTAssertTrue(app.shows("Bus 2, to"))
@@ -142,5 +144,18 @@ final class AccessibilityTests: XCTestCase {
         app.tapButton("Favorite Buses")
         measure(["Blk 109", "14381 | Bt Purmei Ave", "3967 m"])
         return heights
+    }
+}
+
+private extension UIImage {
+    /// From 0 for black to 1 for white.
+    static func averageBrightness(of image: UIImage) -> Double {
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(
+            data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        )
+        if let picture = image.cgImage { context?.draw(picture, in: CGRect(x: 0, y: 0, width: 1, height: 1)) }
+        return Double(Int(pixel[0]) + Int(pixel[1]) + Int(pixel[2])) / 765
     }
 }
