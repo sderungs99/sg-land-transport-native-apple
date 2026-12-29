@@ -1,0 +1,406 @@
+{
+ "odata.metadata": "https://datamall2.mytransport.sg/ltaodataservice/v3/BusArrival",
+ "BusStopCode": "01012",
+ "Services": [
+  {
+   "ServiceNo": "12",
+   "Operator": "GAS",
+   "NextBus": {
+    "OriginCode": "10499",
+    "DestinationCode": "77009",
+    "EstimatedArrival": "2026-12-29T14:00:24+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2818381666666667",
+    "Longitude": "103.84109866666667",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus2": {
+    "OriginCode": "10499",
+    "DestinationCode": "77009",
+    "EstimatedArrival": "2026-12-29T14:11:57+08:00",
+    "Monitored": 0,
+    "Latitude": "0.0",
+    "Longitude": "0.0",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   },
+   "NextBus3": {
+    "OriginCode": "10499",
+    "DestinationCode": "77009",
+    "EstimatedArrival": "2026-12-29T14:23:14+08:00",
+    "Monitored": 0,
+    "Latitude": "0.0",
+    "Longitude": "0.0",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   }
+  },
+  {
+   "ServiceNo": "175",
+   "Operator": "SBST",
+   "NextBus": {
+    "OriginCode": "17009",
+    "DestinationCode": "80009",
+    "EstimatedArrival": "2026-12-29T13:57:53+08:00",
+    "Monitored": 1,
+    "Latitude": "1.3012956666666666",
+    "Longitude": "103.83877333333334",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus2": {
+    "OriginCode": "17009",
+    "DestinationCode": "80009",
+    "EstimatedArrival": "2026-12-29T14:14:17+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2807341666666667",
+    "Longitude": "103.83047516666667",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus3": {
+    "OriginCode": "17009",
+    "DestinationCode": "80009",
+    "EstimatedArrival": "2026-12-29T14:31:02+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2770183333333334",
+    "Longitude": "103.80227983333333",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   }
+  },
+  {
+   "ServiceNo": "2",
+   "Operator": "GAS",
+   "NextBus": {
+    "OriginCode": "10499",
+    "DestinationCode": "99009",
+    "EstimatedArrival": "2026-12-29T13:56:13+08:00",
+    "Monitored": 1,
+    "Latitude": "1.287245",
+    "Longitude": "103.845775",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   },
+   "NextBus2": {
+    "OriginCode": "10499",
+    "DestinationCode": "99009",
+    "EstimatedArrival": "2026-12-29T14:12:48+08:00",
+    "Monitored": 0,
+    "Latitude": "0.0",
+    "Longitude": "0.0",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   },
+   "NextBus3": {
+    "OriginCode": "10499",
+    "DestinationCode": "99009",
+    "EstimatedArrival": "2026-12-29T14:27:27+08:00",
+    "Monitored": 0,
+    "Latitude": "0.0",
+    "Longitude": "0.0",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   }
+  },
+  {
+   "ServiceNo": "32",
+   "Operator": "SBST",
+   "NextBus": {
+    "OriginCode": "11379",
+    "DestinationCode": "84009",
+    "EstimatedArrival": "2026-12-29T14:01:56+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2959275",
+    "Longitude": "103.8358655",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus2": {
+    "OriginCode": "11379",
+    "DestinationCode": "84009",
+    "EstimatedArrival": "2026-12-29T14:17:20+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2967710000000001",
+    "Longitude": "103.81642966666666",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus3": {
+    "OriginCode": "11379",
+    "DestinationCode": "84009",
+    "EstimatedArrival": "2026-12-29T14:31:40+08:00",
+    "Monitored": 0,
+    "Latitude": "0.0",
+    "Longitude": "0.0",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   }
+  },
+  {
+   "ServiceNo": "33",
+   "Operator": "SBST",
+   "NextBus": {
+    "OriginCode": "16009",
+    "DestinationCode": "84009",
+    "EstimatedArrival": "2026-12-29T13:52:13+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2932746666666666",
+    "Longitude": "103.84983166666666",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus2": {
+    "OriginCode": "16009",
+    "DestinationCode": "84009",
+    "EstimatedArrival": "2026-12-29T14:08:55+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2858881666666666",
+    "Longitude": "103.82837083333334",
+    "VisitNumber": "1",
+    "Load": "SDA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus3": {
+    "OriginCode": "16009",
+    "DestinationCode": "84009",
+    "EstimatedArrival": "2026-12-29T14:24:14+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2882606666666667",
+    "Longitude": "103.80525116666666",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   }
+  },
+  {
+   "ServiceNo": "51",
+   "Operator": "SBST",
+   "NextBus": {
+    "OriginCode": "28009",
+    "DestinationCode": "64009",
+    "EstimatedArrival": "2026-12-29T13:54:31+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2891871666666668",
+    "Longitude": "103.84741066666666",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus2": {
+    "OriginCode": "28009",
+    "DestinationCode": "64009",
+    "EstimatedArrival": "2026-12-29T14:14:24+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2949433333333333",
+    "Longitude": "103.8060465",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   },
+   "NextBus3": {
+    "OriginCode": "",
+    "DestinationCode": "",
+    "EstimatedArrival": "",
+    "Monitored": 0,
+    "Latitude": "",
+    "Longitude": "",
+    "VisitNumber": "",
+    "Load": "",
+    "Feature": "",
+    "Type": ""
+   }
+  },
+  {
+   "ServiceNo": "61",
+   "Operator": "SMRT",
+   "NextBus": {
+    "OriginCode": "43009",
+    "DestinationCode": "82009",
+    "EstimatedArrival": "2026-12-29T13:59:39+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2841621666666667",
+    "Longitude": "103.84306983333333",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus2": {
+    "OriginCode": "43009",
+    "DestinationCode": "82009",
+    "EstimatedArrival": "2026-12-29T14:11:28+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2659365",
+    "Longitude": "103.82386116666666",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus3": {
+    "OriginCode": "43009",
+    "DestinationCode": "82009",
+    "EstimatedArrival": "2026-12-29T14:23:43+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2866024999999999",
+    "Longitude": "103.8031415",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   }
+  },
+  {
+   "ServiceNo": "63",
+   "Operator": "SBST",
+   "NextBus": {
+    "OriginCode": "10599",
+    "DestinationCode": "82009",
+    "EstimatedArrival": "2026-12-29T13:50:34+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2964791666666666",
+    "Longitude": "103.85223316666666",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus2": {
+    "OriginCode": "10599",
+    "DestinationCode": "82009",
+    "EstimatedArrival": "2026-12-29T13:54:20+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2891971666666666",
+    "Longitude": "103.8473885",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus3": {
+    "OriginCode": "10599",
+    "DestinationCode": "82009",
+    "EstimatedArrival": "2026-12-29T14:06:35+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2860818333333333",
+    "Longitude": "103.83362516666666",
+    "VisitNumber": "1",
+    "Load": "SDA",
+    "Feature": "WAB",
+    "Type": "SD"
+   }
+  },
+  {
+   "ServiceNo": "7",
+   "Operator": "SBST",
+   "NextBus": {
+    "OriginCode": "17009",
+    "DestinationCode": "84009",
+    "EstimatedArrival": "2026-12-29T13:54:25+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2991825",
+    "Longitude": "103.84545666666666",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   },
+   "NextBus2": {
+    "OriginCode": "17009",
+    "DestinationCode": "84009",
+    "EstimatedArrival": "2026-12-29T14:06:25+08:00",
+    "Monitored": 1,
+    "Latitude": "1.3054246666666667",
+    "Longitude": "103.82474633333334",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   },
+   "NextBus3": {
+    "OriginCode": "17009",
+    "DestinationCode": "84009",
+    "EstimatedArrival": "2026-12-29T14:32:19+08:00",
+    "Monitored": 0,
+    "Latitude": "0.0",
+    "Longitude": "0.0",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   }
+  },
+  {
+   "ServiceNo": "80",
+   "Operator": "SBST",
+   "NextBus": {
+    "OriginCode": "14009",
+    "DestinationCode": "67009",
+    "EstimatedArrival": "2026-12-29T13:52:36+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2929183333333334",
+    "Longitude": "103.8496715",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "SD"
+   },
+   "NextBus2": {
+    "OriginCode": "14009",
+    "DestinationCode": "67009",
+    "EstimatedArrival": "2026-12-29T14:10:49+08:00",
+    "Monitored": 1,
+    "Latitude": "1.2732628333333333",
+    "Longitude": "103.8418955",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   },
+   "NextBus3": {
+    "OriginCode": "14009",
+    "DestinationCode": "67009",
+    "EstimatedArrival": "2026-12-29T14:23:43+08:00",
+    "Monitored": 0,
+    "Latitude": "0.0",
+    "Longitude": "0.0",
+    "VisitNumber": "1",
+    "Load": "SEA",
+    "Feature": "WAB",
+    "Type": "DD"
+   }
+  }
+ ]
+}

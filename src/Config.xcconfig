@@ -1,0 +1,2 @@
+// Build error here? Copy Secrets.example.xcconfig to Secrets.xcconfig and fill in your LTA DataMall key.
+#include "Secrets.xcconfig"
