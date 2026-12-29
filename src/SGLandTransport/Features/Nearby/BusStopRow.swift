@@ -20,12 +20,14 @@ extension Int {
 }
 
 extension String {
-    /// Marks the first match, ignoring case.
+    /// Marks every match, ignoring case.
     func highlighting(_ text: String) -> AttributedString {
         var result = AttributedString(self)
-        if !text.isEmpty, let range = result.range(of: text, options: .caseInsensitive) {
+        var rest = result.startIndex
+        while !text.isEmpty, let range = result[rest...].range(of: text, options: .caseInsensitive) {
             result[range].inlinePresentationIntent = .stronglyEmphasized
             result[range].foregroundColor = .accentColor
+            rest = range.upperBound
         }
         return result
     }

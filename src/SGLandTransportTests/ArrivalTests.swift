@@ -12,6 +12,13 @@ struct ArrivalTests {
         #expect(Countdown(to: now.addingTimeInterval(TimeInterval(seconds)), from: now) == expected)
     }
 
+    @Test func missingFieldsDoNotFailTheStop() throws {
+        let bus = #"{"DestinationCode":"84009","EstimatedArrival":null,"VisitNumber":"0"}"#
+        let row = try JSONDecoder().decode(ArrivalResponseRow.self, from: Data(#"{"ServiceNo":"7","NextBus":\#(bus),"NextBus2":{},"NextBus3":{}}"#.utf8))
+        let arrivals = row.arrivals { _ in nil }
+        #expect(arrivals.status == .operating(.init(stopCode: "84009", stopName: nil, visit: 1), buses: [nil, nil, nil]))
+    }
+
     @Test func readsEveryLoadThatTheGuideLists() throws {
         for (code, load) in [("SEA", ServiceArrivals.Load.seats), ("SDA", .standing), ("LSD", .limitedStanding)] {
             let row = try decode(service("7", load: code))

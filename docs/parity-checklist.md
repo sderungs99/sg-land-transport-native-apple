@@ -10,12 +10,12 @@ Status values: `pass`, `gap` (not fully proven) and `dropped` (left out on purpo
 | ID | Behaviour | Dart source | Check | Status |
 |---|---|---|---|---|
 | N1 | Location permission is requested when the Nearby tab opens and has not been decided | `user_location/location_service.dart:28` | UI test `testLocationPrompt` | pass |
-| N2 | With location denied or switched off, a message says so. Other tabs keep working | `features/bus_stops/presentation/bus_stop_list_nearby.dart:52` | UI test `testLocationDenied` | pass |
+| N2 | With location denied or switched off, a message says so. Other tabs keep working Native adds a button to Settings | `features/bus_stops/presentation/bus_stop_list_nearby.dart:52` | UI tests `testLocationPromptDenied` (real permission prompt) and `testLocationDenied` | pass |
 | N3 | Before the first position: "Looking for nearby bus stops..." | `features/bus_stops/presentation/bus_stop_list_loading.dart:28` | UI test `testLoading` | pass |
 | N4 | First launch shows progress for stops, services and routes | `features/bus_stops/presentation/bus_stop_list_loading.dart:19`, `database/db_init_notifier.dart:20` | Not needed: the data ships inside the app, so there is no first download | dropped |
 | N5 | Stops within 500 m, inclusive, measured before rounding. Haversine with radius 6,378,137 m | `features/bus_stops/application/bus_stops_service.dart:39` | Diff `nearby` | pass |
 | N6 | Distance rounds to the nearest metre and sorts ascending | `features/bus_stops/application/bus_stops_service.dart:41` | Diff `nearby` | pass |
-| N7 | The last known position is used first, then each move of 5 m or more | `features/bus_stops/presentation/bus_stop_list_nearby.dart:34`, `user_location/location_service.dart:83` | Unit `positionFollowsMovesOfFiveMetres` | pass |
+| N7 | The last known position is used first, then each move of 5 m or more | `features/bus_stops/presentation/bus_stop_list_nearby.dart:34`, `user_location/location_service.dart:83` | The 5 m rule: unit `positionFollowsMovesOfFiveMetres`. "Last known first" is in the code, with no check | gap |
 | N8 | Row: description, "code \| road", "N m", disclosure indicator | `features/bus_stops/presentation/bus_stop_card/bus_stop_card.dart:26` | UI test `testNearbyToArrivals` | pass |
 | N9 | Tapping a row opens arrivals for that stop | `features/bus_stops/presentation/bus_stop_card/bus_stop_card.dart:48` | UI test `testNearbyToArrivals` | pass |
 | N10 | No stops in range: empty list. Native shows a standard empty state | `features/bus_stops/presentation/bus_stop_list_nearby.dart:82` | UI test `testNoStopsNearby` | pass |
@@ -48,7 +48,7 @@ Status values: `pass`, `gap` (not fully proven) and `dropped` (left out on purpo
 |---|---|---|---|---|
 | D1 | Title "Bus N Details", shown as a modal | `features/bus_services/presentation/bus_service_screen.dart:23`, `routing/app_router.dart:44` | UI test `testServiceDetailsAndRoute` | pass |
 | D2 | Operator and category | `features/bus_services/presentation/bus_service_details.dart:51` | Diff `details info` | pass |
-| D3 | Four frequency bands, "N mins" | `features/bus_services/presentation/bus_service_details.dart:81` | Diff `details info` | pass |
+| D3 | Four frequency bands, "N mins" Native shows "n/a" where Flutter shows "- mins" | `features/bus_services/presentation/bus_service_details.dart:81` | Diff `details info` | pass |
 | D4 | Route from the current stop to the end, in order | `database/database.dart:390` | Diff `details route`. The route now ends where the bus does | pass |
 | D5 | "N previous stops" first, unless this is the first stop | `features/bus_routes/application/bus_routes_service.dart:31` | Diff `details route` | pass |
 | D6 | Tapping a route stop closes details and opens that stop's arrivals | `features/bus_routes/presentation/bus_route_tile.dart:33` | UI test `testServiceDetailsAndRoute` | pass |
@@ -77,7 +77,7 @@ Status values: `pass`, `gap` (not fully proven) and `dropped` (left out on purpo
 | S1 | Prompt "Search for bus stops" | `features/search/application/custom_search_delegate.dart:23` | UI test `testSearchToArrivals` | pass |
 | S2 | Matches description, code or road, anywhere, ignoring ASCII case, on each keystroke | `database/database.dart:263` | Diff `search` | pass |
 | S3 | Results keep the dataset's order | `database/database.dart:268` | Diff `search` | pass |
-| S4 | The matched text is highlighted | `features/bus_stops/presentation/bus_stop_card/bus_stop_card.dart:26` | Unit `highlightMarksTheFirstMatch` | pass |
+| S4 | The matched text is highlighted | `features/bus_stops/presentation/bus_stop_card/bus_stop_card.dart:26` | Unit `highlightMarksEveryMatch` | pass |
 | S5 | Empty query shows nothing. No match: native shows the standard empty search state | `features/search/presentation/search_result.dart:20` | UI test `testSearchNoResults` | pass |
 | S6 | A result opens arrivals | `features/search/presentation/search_result.dart:49` | UI test `testSearchToArrivals` | pass |
 
@@ -86,14 +86,14 @@ Status values: `pass`, `gap` (not fully proven) and `dropped` (left out on purpo
 | ID | Behaviour | Dart source | Check | Status |
 |---|---|---|---|---|
 | G1 | Two sections, "Nearby Stops" and "Favorite Buses". The last one used is restored | `features/home/presentation/dashboard_screen_controller.dart:11` | UI test `testRemembersTab`, unit `importsRememberedTabAndLaunchCountOnce`, real upgrade run | pass |
-| G2 | Share sends "Check out SG Land Transport here: https://sglandtransport.app" with the subject "SG Land Transport" | `features/home/presentation/drawer.dart:39` | UI test `testAboutAndShare` | pass |
+| G2 | Share sends "Check out SG Land Transport here: https://sglandtransport.app" with the subject "SG Land Transport" | `features/home/presentation/drawer.dart:39` | UI test `testAboutAndShare`, and the text read back from the clipboard. The subject is in the code, with no check | pass |
 | G3 | About shows name, version, "free \| ad-free \| open-source", the text and six links | `features/home/presentation/drawer.dart:26`, `features/about/presentation/about.dart:17` | UI test `testAboutAndShare` | pass |
 | G4 | About also offers open-source licences (from `AboutListTile`) | `features/home/presentation/drawer.dart:26` | The native app contains no third-party code, so there are no licences to list | dropped |
 | G5 | Review prompt on a launch at least 7 days after the first and the 10th or later. Prompting resets both | `features/rate_app/application/rate_app_service.dart:17` | Unit `reviewPromptNeedsTenLaunchesAndSevenDays`, `reviewPromptWaitsForTheTenthLaunch`. Apple decides whether the prompt appears | pass |
 | G6 | Reference data refreshes after 30 days | `database/database.dart:64` | Unit `refreshesAfterThirtyDays`, `downloadsUntilAnEmptyPageAndReplacesTheOldCopy` | pass |
 | G7 | Animated city header behind the title | `features/home/presentation/dashboard_screen.dart:93` | Rebuilt, as you decided. Unit `CityHeaderTests`, image comparison with Flutter | pass |
 | G8 | "Buses" drawer row does nothing | `features/home/presentation/drawer.dart:21` | Not ported: it has no effect | dropped |
-| G9 | iPhone and iPad, all current orientations | `ios/Runner/Info.plist` | Flow tests and audits on iPhone and iPad, landscape seen on iPhone | pass |
+| G9 | iPhone and iPad, all current orientations | `ios/Runner/Info.plist` | Flow tests, including `testLandscape`, and audits on iPhone and iPad | pass |
 | G10 | Analytics screen views and searches, Crashlytics, Performance | `routing/app_router.dart:18`, `main.dart:19` | Removed, as you decided | dropped |
 
 ## Suspected Flutter bugs

@@ -129,9 +129,19 @@ nonisolated struct ArrivalResponseRow: Decodable, Sendable {
     let ServiceNo: String
     let NextBus, NextBus2, NextBus3: BusRow
 
-    /// DataMall sends empty strings for a bus it does not know about.
+    /// DataMall sends empty strings for a bus it does not know about. A missing value counts as empty, so that it cannot fail the whole stop.
     struct BusRow: Decodable, Sendable {
-        let DestinationCode, EstimatedArrival, Load, VisitNumber: String
+        var DestinationCode = "", EstimatedArrival = "", Load = "", VisitNumber = ""
+
+        init(from decoder: any Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            DestinationCode = try values.decodeIfPresent(String.self, forKey: .DestinationCode) ?? ""
+            EstimatedArrival = try values.decodeIfPresent(String.self, forKey: .EstimatedArrival) ?? ""
+            Load = try values.decodeIfPresent(String.self, forKey: .Load) ?? ""
+            VisitNumber = try values.decodeIfPresent(String.self, forKey: .VisitNumber) ?? ""
+        }
+
+        private enum CodingKeys: CodingKey { case DestinationCode, EstimatedArrival, Load, VisitNumber }
 
         var bus: ServiceArrivals.Bus? {
             guard let arrival = try? Date(EstimatedArrival, strategy: .iso8601) else { return nil }
@@ -145,7 +155,7 @@ nonisolated struct ArrivalResponseRow: Decodable, Sendable {
             return ServiceArrivals(service: ServiceNo, status: .notInOperation)
         }
         let heading = ServiceArrivals.Heading(
-            stopCode: next.DestinationCode, stopName: stopName(next.DestinationCode), visit: Int(next.VisitNumber) ?? 1
+            stopCode: next.DestinationCode, stopName: stopName(next.DestinationCode), visit: max(1, Int(next.VisitNumber) ?? 1)
         )
         return ServiceArrivals(service: ServiceNo, status: .operating(heading, buses: rows.map(\.bus)))
     }

@@ -27,6 +27,13 @@ final class FavoritesTests {
         #expect(defaults.stringArray(forKey: "flutter.favouriteServiceNoKey") == old)
     }
 
+    /// Before a device is first unlocked, stored values read as missing.
+    @Test func findingNothingDoesNotEndTheImport() {
+        #expect(open().services.isEmpty)
+        defaults.set(["01012~7"], forKey: "flutter.favouriteServiceNoKey")
+        #expect(open().services == [.init(stopCode: "01012", service: "7")])
+    }
+
     @Test func legacyStopFavourites() {
         defaults.set(["01012"], forKey: "flutter.favouriteBusStopsKey")
         defaults.set(["01012~7"], forKey: "flutter.favouriteServiceNoKey")

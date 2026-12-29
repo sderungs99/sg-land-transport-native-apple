@@ -34,7 +34,8 @@ final class Favorites {
             services = Set(saved.compactMap(FavoriteService.init(stored:)))
         } else {
             services = previous()
-            save()
+            // Finding nothing is not saved, so that a failed read cannot end the import for good.
+            if !services.isEmpty { save() }
         }
     }
 

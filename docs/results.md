@@ -111,8 +111,8 @@ Release build, iOS 27.3 simulator.
 
 ## Tests
 
-- 34 unit tests, on iPhone with iOS 26.5.
-- 19 flow tests, on iPhone (iOS 26.5 and 27.3) and iPad (iOS 27.3).
+- 36 unit tests, on iPhone with iOS 26.5.
+- 20 flow tests, on iPhone (iOS 26.5) and iPad (iOS 27.3).
 - 4 accessibility tests: light on iPad, dark on iPhone and iPad, largest text and text growth on iPhone.
 
 `testDark` needs a device in dark mode: `xcrun simctl ui <device> appearance dark`.
@@ -120,12 +120,15 @@ Release build, iOS 27.3 simulator.
 ## Open gaps
 
 - Nothing has run on a real device. Launch time, scrolling hitches and battery use are only known from the simulator.
+- Stored values can read as missing when iOS starts an app before the device is first unlocked. The app now loads favourites only when its first screen appears, but this cannot be reproduced in a simulator.
 - `LSD`, the code for limited standing, comes from LTA's guide. It did not appear in the recorded responses, which were not taken in the evening peak.
 - Service 358 towards 77009 can show the wrong direction, because both directions end there (B16).
 - Upgrading was tested with a local debug build of Flutter 21.0.0, not with the App Store build.
 
 ## Before a release
 
+- Archive on a Mac that has `src/Secrets.xcconfig`. Without it, for example in Xcode Cloud, the app builds but cannot load arrivals.
+- Decide on the app icon. The three circles in this project are not the map pin of the current app.
 - Run `tools/build_snapshot.py` so that the bundled data is recent.
 - Update the App Store privacy label, because Firebase is gone.
 - The DataMall key can be extracted from the app, as it could from the Flutter version.

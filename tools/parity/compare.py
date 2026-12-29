@@ -102,6 +102,9 @@ for index, (a, b) in enumerate(zip(dart["favourites"], swift["favourites"])):
     check("favourites stored", index, sorted(a["stored"]), b["stored"],
           lambda x, y: "Flutter stores a service twice when it calls at the stop twice (B11)" if sorted(set(x)) == y else None)
     check("favourites groups", index, [(g["stop"], g["distance"]) for g in a["groups"]], [(g["stop"], g["distance"]) for g in b["groups"]], lambda *_: None)
+    def digits(card):
+        return "".join(c for c in card["service"] if c.isdigit())
+
     for x, y in zip(a["groups"], b["groups"]):
         live = {s["ServiceNo"]: 0 for s in read(f"arrivals/{x['stop']}.json")["Services"]}
         for s in read(f"arrivals/{x['stop']}.json")["Services"]:
@@ -115,7 +118,7 @@ for index, (a, b) in enumerate(zip(dart["favourites"], swift["favourites"])):
                     return "Flutter shows only one direction of a service that runs in both here (B14)"
                 if not extra and len(unique) < len(x):
                     return "Flutter stores a service twice when it calls at the stop twice (B11)"
-                if not extra and len(x) == len(y):
+                if not extra and len(x) == len(y) and [digits(c) for c in x] == [digits(c) for c in y]:
                     return "Same services, but ties such as 7 and 7A now have a fixed order"
             return None
         check("favourites cards", f"{index}/{x['stop']}", x["services"], y["services"], groups)

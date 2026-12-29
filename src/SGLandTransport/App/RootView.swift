@@ -32,7 +32,11 @@ struct RootView: View {
             // Search is a detour, as it was in the Flutter app. The next launch opens the section before it.
             if section != .search { app.defaults.set(section.rawValue, forKey: Section.key) }
         }
-        .task { await app.refreshNetworkIfOld() }
+        .task {
+            // The first arrivals go first. Together, both could exceed the rate that DataMall accepts.
+            do { try await Task.sleep(for: .seconds(5)) } catch { return }
+            await app.refreshNetworkIfOld()
+        }
         .task {
             if ReviewPrompt(defaults: app.defaults).shouldAsk(now: app.now()) { requestReview() }
         }

@@ -44,10 +44,10 @@ final class LaunchTests {
         #expect(defaults.integer(forKey: "flutter.bottomBarIndex") == 1)
     }
 
-    @Test func highlightMarksTheFirstMatch() {
-        let text = "Opp Orchard Stn".highlighting("orch")
+    @Test func highlightMarksEveryMatch() {
+        let text = "Orchard Stn/Orchard Rd".highlighting("orch")
         let marked = text.runs.filter { $0.foregroundColor != nil }.map { String(text[$0.range].characters) }
-        #expect(marked == ["Orch"])
+        #expect(marked == ["Orch", "Orch"])
         #expect("Opp".highlighting("").runs.allSatisfy { $0.foregroundColor == nil })
     }
 }

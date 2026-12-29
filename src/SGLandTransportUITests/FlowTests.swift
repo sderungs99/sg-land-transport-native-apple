@@ -189,6 +189,26 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.element("Hotel Grand Pacific").waitForExistence(timeout: 15))
     }
 
+    func testLocationPromptDenied() throws {
+        var scenario = TestApp.Scenario()
+        scenario.position = nil
+        XCUIApplication().resetAuthorizationStatus(for: .location)
+        let app = try TestApp(scenario)
+        let prompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        XCTAssertTrue(prompt.waitForExistence(timeout: 10))
+        prompt.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch.tap()
+        XCTAssertTrue(app.element("Location Is Off").waitForExistence(timeout: 15))
+    }
+
+    func testLandscape() throws {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = try TestApp()
+        XCTAssertGreaterThan(app.ui.frame.width, app.ui.frame.height)
+        app.openHotelGrandPacific()
+        XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
+    }
+
     func testAboutAndShare() throws {
         let app = try TestApp()
         app.tapButton("More")
@@ -200,5 +220,7 @@ final class FlowTests: XCTestCase {
         app.tapButton("More")
         app.tapButton("Share")
         XCTAssertTrue(app.ui.otherElements["ActivityListView"].waitForExistence(timeout: 10))
+        // The shared text is not on screen. After this test, `xcrun simctl pbpaste <device>` prints it.
+        app.ui.cells["Copy"].tap()
     }
 }
