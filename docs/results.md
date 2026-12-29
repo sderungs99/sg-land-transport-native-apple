@@ -92,9 +92,10 @@ Flutter 21.0.0 was built, installed in an iOS 27.3 simulator, and given two favo
 
 ## Accessibility
 
-Apple's audit runs on five screens in light mode, dark mode and at the largest text size. The test ignores three kinds of finding, and writes each one to the test log:
+Apple's audit runs on five screens in light mode, dark mode and at the largest text size, and on Search in light mode. The test ignores four kinds of finding, and writes each one to the test log:
 
 - Findings without an element. They point at system bars and at the dimmed screen behind a sheet.
+- Anything inside the system search field, such as its small clear button.
 - Contrast of rows that fade out behind the tab bar, the navigation bar or the end of a sheet. The test scrolls and audits contrast a second time.
 - Contrast that the test measures as at least 4.5:1 from the pixels, and text size for labels that `testTextGrows` proves to grow.
 
@@ -113,7 +114,7 @@ Release build, iOS 27.3 simulator.
 
 - 36 unit tests, on iPhone with iOS 26.5.
 - 20 flow tests, on iPhone (iOS 26.5) and iPad (iOS 27.3).
-- 4 accessibility tests: light on iPad, dark on iPhone and iPad, largest text and text growth on iPhone.
+- 5 accessibility tests: light on iPad, dark and Search on iPhone and iPad, largest text and text growth on iPhone.
 
 `testDark` needs a device in dark mode: `xcrun simctl ui <device> appearance dark`.
 

@@ -17,6 +17,17 @@ final class AccessibilityTests: XCTestCase {
         try auditScreens(arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
     }
 
+    func testSearch() throws {
+        let app = try TestApp()
+        app.tapButton("Search")
+        let field = app.ui.searchFields["Search for bus stops"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("grand pac\n")
+        XCTAssertTrue(app.shows("Hotel Grand Pacific"))
+        try audit(app, "Search")
+    }
+
     private func auditScreens(arguments: [String] = [], isDark: Bool = false) throws {
         var scenario = TestApp.Scenario()
         scenario.stored = ["flutter.favouriteServiceNoKey": ["01012~7", "14381~123"]]
@@ -69,6 +80,11 @@ final class AccessibilityTests: XCTestCase {
             guard let element = issue.element else {
                 // System bars, and the dimmed screen behind a sheet. There is nothing in the app to point at, so this is only logged.
                 print("LOGGED", text)
+                return true
+            }
+            let field = app.ui.searchFields.firstMatch
+            if field.exists, field.frame.insetBy(dx: -1, dy: -1).contains(element.frame) {
+                print("LOGGED", text, "in the system search field")
                 return true
             }
             if type == .contrast {
