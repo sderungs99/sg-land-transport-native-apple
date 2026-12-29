@@ -1,0 +1,19 @@
+name: city_header_export
+publish_to: none
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The same fork and commit that the Flutter app uses.
+  flare_flutter:
+    git:
+      url: https://github.com/mbfakourii/Flare-Flutter.git
+      path: flare_flutter
+      ref: d915c89bf01f1a9d5c97d9f5b2f964eb21ddf1e9
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
