@@ -23,6 +23,12 @@ struct NearbyScreen: View {
             switch location.state {
             case .searching:
                 ProgressView("Looking for nearby bus stops...").asListMessage()
+            case .notFound:
+                ContentUnavailableView(
+                    "Can't Find Your Location", systemImage: "location.magnifyingglass",
+                    description: Text("Nearby bus stops appear as soon as your location is known.")
+                )
+                .asListMessage()
             case .unavailable:
                 LocationUnavailableView().asListMessage()
             case .at(let position):

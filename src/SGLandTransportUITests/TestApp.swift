@@ -13,6 +13,7 @@ struct TestApp {
         /// Bras Basah Complex. `nil` uses Core Location.
         var position: [Double]? = [1.29685, 103.853]
         var isLocationOff = false
+        var isLocationNotFound = false
         /// `nil` keeps what the last run stored.
         var stored: [String: [String]]? = [:]
     }

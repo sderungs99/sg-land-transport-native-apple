@@ -112,8 +112,8 @@ Release build, iOS 27.3 simulator.
 
 ## Tests
 
-- 36 unit tests, on iPhone with iOS 26.5.
-- 20 flow tests, on iPhone (iOS 26.5) and iPad (iOS 27.3).
+- 37 unit tests, on iPhone with iOS 27.3. The first 36 also passed on iOS 26.5.
+- 21 flow tests, on iPhone (iOS 26.5) and iPad (iOS 27.3). `testLocationNotFound` came later and ran on iPhone (iOS 27.3) only.
 - 5 accessibility tests: light on iPad, dark and Search on iPhone and iPad, largest text and text growth on iPhone.
 
 `testDark` needs a device in dark mode: `xcrun simctl ui <device> appearance dark`.
@@ -128,7 +128,7 @@ Release build, iOS 27.3 simulator.
 
 ## Before a release
 
-- Archive on a Mac that has `src/Secrets.xcconfig`. Without it, for example in Xcode Cloud, the app builds but cannot load arrivals.
+- Archive on a Mac that has `src/Secrets.xcconfig`. Without it, for example in Xcode Cloud, the build fails. A wrong key is not detected.
 - Decide on the app icon. The three circles in this project are not the map pin of the current app.
 - Run `tools/build_snapshot.py` so that the bundled data is recent.
 - Update the App Store privacy label, because Firebase is gone.

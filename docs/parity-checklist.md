@@ -11,7 +11,7 @@ Status values: `pass`, `gap` (not fully proven) and `dropped` (left out on purpo
 |---|---|---|---|---|
 | N1 | Location permission is requested when the Nearby tab opens and has not been decided | `user_location/location_service.dart:28` | UI test `testLocationPrompt` | pass |
 | N2 | With location denied or switched off, a message says so. Other tabs keep working Native adds a button to Settings | `features/bus_stops/presentation/bus_stop_list_nearby.dart:52` | UI tests `testLocationPromptDenied` (real permission prompt) and `testLocationDenied` | pass |
-| N3 | Before the first position: "Looking for nearby bus stops..." | `features/bus_stops/presentation/bus_stop_list_loading.dart:28` | UI test `testLoading` | pass |
+| N3 | Before the first position: "Looking for nearby bus stops..." Native says "Can't Find Your Location" when iOS has no position | `features/bus_stops/presentation/bus_stop_list_loading.dart:28` | UI tests `testLoading` and `testLocationNotFound` | pass |
 | N4 | First launch shows progress for stops, services and routes | `features/bus_stops/presentation/bus_stop_list_loading.dart:19`, `database/db_init_notifier.dart:20` | Not needed: the data ships inside the app, so there is no first download | dropped |
 | N5 | Stops within 500 m, inclusive, measured before rounding. Haversine with radius 6,378,137 m | `features/bus_stops/application/bus_stops_service.dart:39` | Diff `nearby` | pass |
 | N6 | Distance rounds to the nearest metre and sorts ascending | `features/bus_stops/application/bus_stops_service.dart:41` | Diff `nearby` | pass |

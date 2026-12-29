@@ -1,2 +1,2 @@
-// Without Secrets.xcconfig the app builds, and every request fails with a clear message.
-#include? "Secrets.xcconfig"
+// Build error here? Copy Secrets.example.xcconfig to Secrets.xcconfig and fill in your LTA DataMall key.
+#include "Secrets.xcconfig"

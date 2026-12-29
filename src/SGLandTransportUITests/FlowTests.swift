@@ -170,6 +170,12 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.shows("No Favorites"))
     }
 
+    func testLocationNotFound() throws {
+        var scenario = TestApp.Scenario()
+        scenario.isLocationNotFound = true
+        XCTAssertTrue(try TestApp(scenario).shows("Can't Find Your Location"))
+    }
+
     func testNoStopsNearby() throws {
         var scenario = TestApp.Scenario()
         scenario.position = [0, 0]

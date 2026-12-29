@@ -13,6 +13,7 @@ struct UITestScenario: Codable {
     /// `nil` uses Core Location.
     var position: [Double]?
     var isLocationOff = false
+    var isLocationNotFound = false
     /// Values stored before launch, as the Flutter app would have left them. `nil` keeps what the last run stored.
     var stored: [String: [String]]?
 
@@ -40,6 +41,7 @@ struct UITestScenario: Codable {
         }
         let location = isStuck ? UserLocation { .init { _ in } }
             : isLocationOff ? UserLocation { .init { $0.yield(.unavailable) } }
+            : isLocationNotFound ? UserLocation { .init { $0.yield(.notFound) } }
             : position.map { position in
                 UserLocation { .init { $0.yield(.at(Coordinate(latitude: position[0], longitude: position[1]))) } }
             } ?? UserLocation()

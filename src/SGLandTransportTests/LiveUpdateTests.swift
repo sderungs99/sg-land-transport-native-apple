@@ -65,6 +65,21 @@ struct LiveUpdateTests {
         #expect(moved.position == further)
     }
 
+    @Test func aLostSignalKeepsTheLastPosition() async {
+        let here = Coordinate(latitude: 1.3, longitude: 103.8)
+        func state(after updates: [UserLocation.State]) async -> UserLocation.State {
+            let location = UserLocation { .init { stream in
+                updates.forEach { stream.yield($0) }
+                stream.finish()
+            } }
+            await location.follow()
+            return location.state
+        }
+        #expect(await state(after: [.notFound]) == .notFound)
+        #expect(await state(after: [.notFound, .at(here)]) == .at(here))
+        #expect(await state(after: [.at(here), .notFound]) == .at(here))
+    }
+
     @Test func locationStopsWithTheScreen() async {
         await confirmation { stopped in
             let started = AsyncStream<Void>.makeStream()

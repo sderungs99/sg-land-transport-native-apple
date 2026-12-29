@@ -6,6 +6,8 @@ final class UserLocation {
     enum State: Equatable, Sendable {
         case searching
         case at(Coordinate)
+        /// The device cannot tell where it is right now. A position can still follow.
+        case notFound
         /// Location is off for the app or for the whole device.
         case unavailable
     }
@@ -22,10 +24,11 @@ final class UserLocation {
         if case .at(let position) = state { position } else { nil }
     }
 
-    /// Follows the user until the calling task is cancelled. Moves of less than 5 m are ignored.
+    /// Follows the user until the calling task is cancelled. Moves of less than 5 m are ignored, and a lost signal keeps the last position.
     func follow() async {
         for await update in updates() {
             if let old = position, case .at(let new) = update, old.distance(to: new) < 5 { continue }
+            if position != nil, update == .notFound { continue }
             state = update
         }
     }
@@ -45,6 +48,8 @@ final class UserLocation {
                             continuation.yield(.at(Coordinate(location.coordinate)))
                         } else if update.authorizationDenied || update.authorizationDeniedGlobally || update.authorizationRestricted {
                             continuation.yield(.unavailable)
+                        } else if update.locationUnavailable {
+                            continuation.yield(.notFound)
                         }
                     }
                 } catch {
