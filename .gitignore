@@ -3,3 +3,6 @@ xcuserdata/
 DerivedData/
 # Holds the LTA DataMall key during an Xcode Cloud archive
 src/ci_scripts/datamall-key
+
+# Simulators, builds and proof of the verify-sglandtransport skill
+.verify/

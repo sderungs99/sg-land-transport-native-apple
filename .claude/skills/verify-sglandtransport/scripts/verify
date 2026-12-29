@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Runs SG Land Transport in a simulator of its own. See SKILL.md next to this folder."""
+import argparse, datetime, hashlib, json, os, pathlib, plistlib, re, shutil, subprocess, sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[4]
+SRC = ROOT / "src"
+BUNDLE = "com.saschaderungs.ltaDatamall"
+PREFIX = "SGLT Verify "  # `down` only ever deletes simulators with this name
+RUN = os.environ.get("VERIFY_RUN", "main")
+RUN_DIR = ROOT / ".verify/runs" / RUN
+STATE = RUN_DIR / "state.json"
+APP = RUN_DIR / "DerivedData/Build/Products/Debug-iphonesimulator/SGLandTransport.app"
+FIXTURES = SRC / "SGLandTransportUITests/Fixtures"
+RECORDED_AT = 1_798_523_467  # 13:51:07 on 29 December 2026 in Singapore, as in TestApp.swift
+REFERENCE_DATE = 978_307_200  # JSONDecoder reads dates as seconds since 2001
+BRAS_BASAH = "1.29685,103.853"
+
+
+def run(*command, check=True, env=None):
+    result = subprocess.run([str(c) for c in command], capture_output=True, text=True, env=env)
+    if check and result.returncode:
+        sys.exit(f"FAILED: {' '.join(map(str, command))}\n{result.stdout}{result.stderr}")
+    return result
+
+
+def simctl(*command, **options):
+    return run("xcrun", "simctl", *command, **options)
+
+
+def state():
+    if not STATE.exists():
+        sys.exit(f"Run '{RUN}' is not up. Start it with: verify up")
+    return json.loads(STATE.read_text())
+
+
+def save(value):
+    STATE.write_text(json.dumps(value, indent=2))
+
+
+def device(udid):
+    listed = json.loads(simctl("list", "devices", "-j").stdout)["devices"]
+    return next((d for group in listed.values() for d in group if d["udid"] == udid), None)
+
+
+def sources():
+    """A fingerprint of everything that goes into the app."""
+    digest = hashlib.sha256()
+    for path in sorted(p for folder in ("SGLandTransport", "SGLandTransport.xcodeproj") for p in (SRC / folder).rglob("*")
+                       if p.is_file() and "xcuserdata" not in p.parts and p.name != ".DS_Store") + [SRC / "bundle-key.sh"]:
+        digest.update(str(path.relative_to(SRC)).encode() + path.read_bytes())
+    return digest.hexdigest()
+
+
+def binary(app):
+    return hashlib.sha256((pathlib.Path(app) / "SGLandTransport.debug.dylib").read_bytes()).hexdigest()
+
+
+def pid(udid):
+    for line in simctl("spawn", udid, "launchctl", "list", check=False).stdout.splitlines():
+        if f"UIKitApplication:{BUNDLE}[" in line:
+            return line.split()[0]
+    return None
+
+
+def build(udid):
+    fingerprint = sources()
+    log = RUN_DIR / "build.log"
+    with log.open("w") as output:
+        code = subprocess.run(
+            ["xcodebuild", "build", "-project", SRC / "SGLandTransport.xcodeproj", "-scheme", "SGLandTransport", "-configuration", "Debug",
+             "-destination", f"id={udid}", "-derivedDataPath", RUN_DIR / "DerivedData"], stdout=output, stderr=subprocess.STDOUT).returncode
+    if code:
+        errors = [line for line in log.read_text().splitlines() if "error:" in line]
+        sys.exit("\n".join(errors[:20]) + f"\nBUILD FAILED. Full log: {log}")
+    return fingerprint
+
+
+def install(value):
+    simctl("install", value["udid"], APP)
+    simctl("privacy", value["udid"], "grant", "location", BUNDLE)
+
+
+def up(options):
+    if STATE.exists():
+        sys.exit(f"Run '{RUN}' is already up. Use 'verify rebuild' for new code, 'verify down' to end it, or set VERIFY_RUN for a second one.")
+    runtimes = [r for r in json.loads(simctl("list", "runtimes", "-j").stdout)["runtimes"] if r["isAvailable"] and r["name"].startswith("iOS")]
+    runtimes = [r for r in runtimes if any(t["name"] == options.device for t in r["supportedDeviceTypes"])]
+    if not runtimes:
+        sys.exit(f"No installed iOS runtime supports '{options.device}'.")
+    runtime = max(runtimes, key=lambda r: [int(n) for n in r["version"].split(".")])
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    evidence = ROOT / ".verify/evidence" / f"{stamp}-{RUN}"
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    evidence.mkdir(parents=True)
+    name = f"{PREFIX}{RUN} {stamp}"
+    udid = simctl("create", name, options.device, runtime["identifier"]).stdout.strip()
+    value = {"udid": udid, "name": name, "device": options.device, "runtime": runtime["name"], "evidence": str(evidence), "shots": 0, "launch": []}
+    save(value)  # from here on, `down` can clean up
+    print(f"Simulator: {name} ({udid}), {options.device}, {runtime['name']}. Building...", flush=True)
+    boot = subprocess.Popen(["xcrun", "simctl", "bootstatus", udid, "-b"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    value["sources"] = build(udid)
+    if boot.wait():
+        sys.exit("The simulator did not boot. Run 'verify down' and try again.")
+    save(value)
+    install(value)
+    start(value, [])
+    (evidence / "run.json").write_text(json.dumps({
+        "commit": run("git", "-C", ROOT, "rev-parse", "HEAD").stdout.strip(),
+        "uncommitted": run("git", "-C", ROOT, "status", "--short", "--", "src").stdout.splitlines(),
+        "device": options.device, "runtime": runtime["name"], "udid": udid}, indent=2))
+    print(f"Evidence: {evidence}")
+
+
+def rebuild(_):
+    value = state()
+    value["sources"] = build(value["udid"])
+    save(value)
+    install(value)
+    start(value, value["launch"])
+
+
+def launch(options):
+    start(state(), options.arguments)
+
+
+def start(value, arguments):
+    parser = argparse.ArgumentParser(prog="verify launch")
+    parser.add_argument("--recorded", action="store_true", help="recorded arrivals, fixed clock and position, its own stored values")
+    parser.add_argument("--at", default=BRAS_BASAH, metavar="LAT,LON")
+    parser.add_argument("--failures", type=int, default=0, help="recorded: the first N requests fail as if offline")
+    parser.add_argument("--stuck", action="store_true", help="recorded: requests and the position never arrive")
+    parser.add_argument("--location", choices=["off", "not-found"], help="recorded: no position")
+    parser.add_argument("--flutter-favorite", action="append", default=[], metavar="STOP~SERVICE", help="recorded: stored by the old app")
+    parser.add_argument("--keep", action="store_true", help="recorded: keep what the last recorded launch stored")
+    options = parser.parse_args(arguments)
+    if not options.recorded and (options.failures or options.stuck or options.location or options.flutter_favorite or options.keep):
+        parser.error("this option needs --recorded")
+    udid = value["udid"]
+    environment = {k: v for k, v in os.environ.items() if not k.startswith("SIMCTL_CHILD_")}
+    if options.recorded:
+        scenario = {
+            "now": RECORDED_AT - REFERENCE_DATE, "arrivals": {p.stem: p.read_text() for p in FIXTURES.glob("*.json")},
+            "failures": options.failures, "isStuck": options.stuck, "position": [float(n) for n in options.at.split(",")],
+            "isLocationOff": options.location == "off", "isLocationNotFound": options.location == "not-found"}
+        if not options.keep:
+            scenario["stored"] = {"flutter.favouriteServiceNoKey": options.flutter_favorite} if options.flutter_favorite else {}
+        environment["SIMCTL_CHILD_UITEST_SCENARIO"] = json.dumps(scenario)
+    else:
+        simctl("location", udid, "set", options.at)
+    simctl("launch", "--terminate-running-process", udid, BUNDLE, env=environment)
+    value["launch"] = arguments
+    save(value)
+    print(f"Launched {'recorded' if options.recorded else 'live'}. Ready when the first screen shows its content, see SKILL.md.")
+
+
+def doctor(_):
+    value = state()
+    udid, failed = value["udid"], False
+
+    def report(ok, text):
+        nonlocal failed
+        failed |= not ok
+        print(("ok    " if ok else "FAIL  ") + text)
+
+    found = device(udid)
+    booted = bool(found) and found["state"] == "Booted"
+    report(booted and found["name"] == value["name"], f"simulator {value['name']} ({udid}) is ours and booted")
+    if booted:
+        process = pid(udid)
+        report(bool(process), f"app is running, pid {process}")
+        installed = simctl("get_app_container", udid, BUNDLE, "app", check=False).stdout.strip()
+        report(bool(installed) and APP.exists() and binary(installed) == binary(APP), "installed app is this run's build")
+        report(value.get("sources") == sources(), "build matches the sources (if not: verify rebuild)")
+    recorded = "--recorded" in value["launch"]
+    print(f"      mode: {'recorded' if recorded else 'live'} {' '.join(value.get('launch', []))}")
+    if not recorded and APP.exists():
+        key = (APP / "DataMallKey.txt").read_text()
+        report(bool(key), "app has a DataMall key (if not: docs/datamall-key.md)")
+        if key:
+            # curl reads the header from standard input, so that the key is not in the arguments of a process
+            answer = subprocess.run(
+                ["curl", "-sS", "--max-time", "15", "-H", "@-", "-w", "\\n%{http_code}",
+                 "https://datamall2.mytransport.sg/ltaodataservice/v3/BusArrival?BusStopCode=01012"],
+                input=f"AccountKey: {key}\n", capture_output=True, text=True)
+            body, _, status = answer.stdout.rpartition("\n")
+            count = len(json.loads(body)["Services"]) if status == "200" else 0
+            report(status == "200", f"DataMall answers {status} {answer.stderr.strip()} with {count} services on the road at 01012")
+    print(f"      evidence: {value['evidence']}")
+    sys.exit(failed)
+
+
+def stored_values(value):
+    recorded = "--recorded" in value["launch"]
+    container = simctl("get_app_container", value["udid"], BUNDLE, "data").stdout.strip()
+    path = pathlib.Path(container) / "Library/Preferences" / ("UITest" if recorded else BUNDLE)
+    # The file on disk is up to 10 s old. This asks the service that the app writes to.
+    exported = subprocess.run(["xcrun", "simctl", "spawn", value["udid"], "defaults", "export", str(path), "-"], capture_output=True)
+    return plistlib.loads(exported.stdout) if exported.returncode == 0 and exported.stdout else {}
+
+
+def stored(_):
+    print(json.dumps(stored_values(state()), indent=2, default=str))
+
+
+def shot(options):
+    value = state()
+    if not re.fullmatch(r"[a-z0-9-]+", options.name):
+        sys.exit("Use lower case letters, digits and dashes in the name.")
+    value["shots"] += 1
+    save(value)
+    base = pathlib.Path(value["evidence"]) / f"{value['shots']:02}-{options.name}"
+    simctl("io", value["udid"], "screenshot", f"{base}.png")
+    lines = [f"launch: {' '.join(value['launch']) or 'live'}", f"proves: {options.proves}",
+             "stored: " + json.dumps(stored_values(value), default=str), ""]
+    if options.tree:
+        lines.append(sys.stdin.read())
+    pathlib.Path(f"{base}.txt").write_text("\n".join(lines))
+    print(f"{base}.png\n{base}.txt")
+
+
+def down(_):
+    value = state()
+    found = device(value["udid"])
+    if found:
+        if not found["name"].startswith(PREFIX):
+            sys.exit(f"Refusing to delete '{found['name']}': this script did not create it.")
+        simctl("shutdown", value["udid"], check=False)
+        simctl("delete", value["udid"])
+    shutil.rmtree(RUN_DIR)
+    print(f"Deleted the simulator and the build. Evidence stays in {value['evidence']}")
+
+
+parser = argparse.ArgumentParser(prog="verify", description=__doc__)
+commands = parser.add_subparsers(required=True)
+command = commands.add_parser("up", help="create a simulator, build, install and launch live")
+command.add_argument("--device", default="iPhone 18 Pro")
+command.set_defaults(action=up)
+commands.add_parser("rebuild", help="build and install the current sources, then launch as before").set_defaults(action=rebuild)
+command = commands.add_parser("launch", add_help=False, help="start the app again, live or --recorded. 'launch --help' lists the options")
+command.set_defaults(action=launch)
+commands.add_parser("doctor", help="is this run worth driving? Changes nothing").set_defaults(action=doctor)
+commands.add_parser("stored", help="print the values that the app has stored").set_defaults(action=stored)
+command = commands.add_parser("shot", help="save a screenshot and the stored values as evidence")
+command.add_argument("name")
+command.add_argument("--proves", required=True)
+command.add_argument("--tree", action="store_true", help="add standard input, such as lines from 'inspect'")
+command.set_defaults(action=shot)
+commands.add_parser("down", help="delete the simulator and the build, keep the evidence").set_defaults(action=down)
+options, rest = parser.parse_known_args()
+if options.action is launch:
+    options.arguments = rest
+elif rest:
+    parser.error(f"unknown arguments: {' '.join(rest)}")
+options.action(options)
