@@ -109,6 +109,14 @@ Release build, iOS 27.3 simulator.
 - Polling: a request every 21 s (20 s plus the request) while arrivals are visible. None in 40 to 45 s behind the details sheet, on another tab or in the background. One at once on return.
 - Location: updates end when arrivals cover the nearby list and when the app goes to the background.
 
+## Tests
+
+- 34 unit tests, on iPhone with iOS 26.5.
+- 19 flow tests, on iPhone (iOS 26.5 and 27.3) and iPad (iOS 27.3).
+- 4 accessibility tests: light on iPad, dark on iPhone and iPad, largest text and text growth on iPhone.
+
+`testDark` needs a device in dark mode: `xcrun simctl ui <device> appearance dark`.
+
 ## Open gaps
 
 - Nothing has run on a real device. Launch time, scrolling hitches and battery use are only known from the simulator.

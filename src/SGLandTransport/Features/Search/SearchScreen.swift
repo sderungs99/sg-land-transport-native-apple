@@ -4,6 +4,7 @@ struct SearchScreen: View {
     @Environment(AppModel.self) private var app
     @State private var path: [BusStop] = []
     @State private var text = ""
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -13,7 +14,10 @@ struct SearchScreen: View {
                     ArrivalsScreen(stop: stop) { path.append($0) }
                 }
         }
-        .searchable(text: $text, prompt: "Search for bus stops")
+        // The automatic place on iPad is a second search button, one tap further away than the field.
+        .searchable(
+            text: $text, placement: width == .regular ? .navigationBarDrawer(displayMode: .always) : .automatic, prompt: "Search for bus stops"
+        )
         .autocorrectionDisabled()
     }
 }

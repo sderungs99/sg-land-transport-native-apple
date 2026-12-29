@@ -11,7 +11,7 @@ Status values: `pass`, `gap` (not fully proven) and `dropped` (left out on purpo
 |---|---|---|---|---|
 | N1 | Location permission is requested when the Nearby tab opens and has not been decided | `user_location/location_service.dart:28` | UI test `testLocationPrompt` | pass |
 | N2 | With location denied or switched off, a message says so. Other tabs keep working | `features/bus_stops/presentation/bus_stop_list_nearby.dart:52` | UI test `testLocationDenied` | pass |
-| N3 | Before the first position: "Looking for nearby bus stops..." | `features/bus_stops/presentation/bus_stop_list_loading.dart:28` | Seen on screen in the simulator, no automated check | gap |
+| N3 | Before the first position: "Looking for nearby bus stops..." | `features/bus_stops/presentation/bus_stop_list_loading.dart:28` | UI test `testLoading` | pass |
 | N4 | First launch shows progress for stops, services and routes | `features/bus_stops/presentation/bus_stop_list_loading.dart:19`, `database/db_init_notifier.dart:20` | Not needed: the data ships inside the app, so there is no first download | dropped |
 | N5 | Stops within 500 m, inclusive, measured before rounding. Haversine with radius 6,378,137 m | `features/bus_stops/application/bus_stops_service.dart:39` | Diff `nearby` | pass |
 | N6 | Distance rounds to the nearest metre and sorts ascending | `features/bus_stops/application/bus_stops_service.dart:41` | Diff `nearby` | pass |
@@ -35,7 +35,7 @@ Status values: `pass`, `gap` (not fully proven) and `dropped` (left out on purpo
 | A8 | "to <destination>" from the first bus's destination code | `features/bus_arrivals/application/bus_arrivals_service.dart:102`, `features/bus_arrivals/presentation/bus_arrival_card/bus_arrival_card_header.dart:55` | Diff `arrivals` | pass |
 | A9 | Services on the route table but absent from the response show "Not In Operation" and do not open details | `features/bus_arrivals/application/bus_arrivals_service.dart:63`, `features/bus_arrivals/presentation/bus_arrival_card/bus_arrival_card.dart:46` | Diff `arrivals`, UI test `testNotInOperation` | pass |
 | A10 | Pull to refresh | `features/bus_arrivals/presentation/bus_stop/bus_arrival_list.dart:109` | UI test `testPullToRefresh` | pass |
-| A11 | Spinner while loading | `features/bus_arrivals/presentation/bus_stop/bus_arrival_list.dart:161` | Spinner is in the code, no automated check | gap |
+| A11 | Spinner while loading | `features/bus_arrivals/presentation/bus_stop/bus_arrival_list.dart:161` | UI test `testLoading` | pass |
 | A12 | A failed request shows its message and Retry | `features/bus_arrivals/presentation/bus_stop/bus_arrival_list.dart:162`, `custom_exception.dart:3` | UI test `testOfflineRetry`, unit `aFailedRefreshKeepsTheLastArrivals` | pass |
 | A13 | Tapping a service in operation opens its details | `features/bus_arrivals/presentation/bus_arrival_card/bus_arrival_card.dart:45` | UI test `testServiceDetailsAndRoute` | pass |
 | A14 | Heart toggles the favourite, and the state is kept | `features/bus_arrivals/presentation/bus_arrival_card/favorite_toggler.dart:33` | UI test `testFavouriteRoundTrip` | pass |
@@ -63,9 +63,9 @@ Status values: `pass`, `gap` (not fully proven) and `dropped` (left out on purpo
 | F3 | Services in a group sort naturally by number | `features/bus_arrivals/application/bus_arrivals_service.dart:179` | Diff `favourites cards` | pass |
 | F4 | A service with no response shows "Not In Operation" | `features/bus_arrivals/application/bus_arrivals_service.dart:213` | Diff `favourites cards` | pass |
 | F5 | Refresh at once, then every 20 s | `features/bus_arrivals/presentation/favorites/bus_arrival_list_favorites.dart:31` | Unit `pollsEveryTwentySeconds`. The same loop serves both screens | pass |
-| F6 | "Looking for favorites..." while loading | `features/bus_arrivals/presentation/favorites/bus_arrival_list_favorites.dart:158` | A plain spinner replaces the text. No automated check | gap |
+| F6 | "Looking for favorites..." while loading | `features/bus_arrivals/presentation/favorites/bus_arrival_list_favorites.dart:158` | A plain spinner replaces the text. UI test `testLoading` | pass |
 | F7 | Empty text explains how to add a favourite | `features/bus_arrivals/presentation/favorites/bus_arrival_list_favorites.dart:128` | UI test `testEmptyFavourites` | pass |
-| F8 | Error shows its message and Retry | `features/bus_arrivals/presentation/favorites/bus_arrival_list_favorites.dart:137` | UI test `testOfflineRetry`. The same list view serves both screens, but the test only opens arrivals | gap |
+| F8 | Error shows its message and Retry | `features/bus_arrivals/presentation/favorites/bus_arrival_list_favorites.dart:137` | UI test `testFavouritesOfflineRetry` | pass |
 | F9 | Removing a favourite here removes the row | `features/bus_arrivals/presentation/bus_arrival_card/favorite_toggler_controller.dart:27` | UI test `testFavouriteRoundTrip` | pass |
 | F10 | Old bus-stop favourites (`favouriteBusStopsKey`) become one favourite per service at the stop | `features/bus_arrivals/application/bus_arrivals_service.dart:293` | Diff `favourites stored`, unit `legacyStopFavourites`, seeded upgrade run | pass |
 | F11 | Favourites work without location, with no distance shown | `user_location/location_service.dart:123` | Diff `favourites groups` | pass |
@@ -93,7 +93,7 @@ Status values: `pass`, `gap` (not fully proven) and `dropped` (left out on purpo
 | G6 | Reference data refreshes after 30 days | `database/database.dart:64` | Unit `refreshesAfterThirtyDays`, `downloadsUntilAnEmptyPageAndReplacesTheOldCopy` | pass |
 | G7 | Animated city header behind the title | `features/home/presentation/dashboard_screen.dart:93` | Rebuilt, as you decided. Unit `CityHeaderTests`, image comparison with Flutter | pass |
 | G8 | "Buses" drawer row does nothing | `features/home/presentation/drawer.dart:21` | Not ported: it has no effect | dropped |
-| G9 | iPhone and iPad, all current orientations | `ios/Runner/Info.plist` | Audits on iPhone and iPad, flow tests on iPhone, landscape seen on iPhone 27.3. Flow tests have not run on iPad | gap |
+| G9 | iPhone and iPad, all current orientations | `ios/Runner/Info.plist` | Flow tests and audits on iPhone and iPad, landscape seen on iPhone | pass |
 | G10 | Analytics screen views and searches, Crashlytics, Performance | `routing/app_router.dart:18`, `main.dart:19` | Removed, as you decided | dropped |
 
 ## Suspected Flutter bugs
