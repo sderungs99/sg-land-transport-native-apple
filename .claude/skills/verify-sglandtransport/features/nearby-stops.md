@@ -32,4 +32,5 @@ Preconditions: the baseline.
 
 - `verify up` allows location, so the permission prompt never appears. To see it, run `xcrun simctl privacy <udid> reset location com.saschaderungs.ltaDatamall`, then `verify launch`.
 - Moves of less than 5 m are ignored on purpose.
-- The skyline takes the top half of the screen. On an iPhone, only about four stops are fully visible.
+- The skyline is behind the title, in the top 40 % of the screen. On an iPhone, about six stops are fully visible, and two in landscape.
+- The skyline fades out within the first 150 points of scrolling. A plain title bar is right after that, and wrong at the top of the list.

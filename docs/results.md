@@ -112,8 +112,8 @@ Release build, iOS 27.3 simulator.
 
 ## Tests
 
-- 38 unit tests, on iPhone with iOS 27.3. The first 36 also passed on iOS 26.5.
-- 21 flow tests, on iPhone (iOS 26.5) and iPad (iOS 27.3). `testLocationNotFound` came later and ran on iPhone (iOS 27.3) only.
+- 39 unit tests, on iPhone with iOS 27.3. The first 36 also passed on iOS 26.5.
+- 22 flow tests, on iPhone (iOS 26.5) and iPad (iOS 27.3). `testLocationNotFound` came later and ran on iPhone (iOS 27.3) only. `testSkylineLeavesAndReturns` came later and ran on both, and on iPhone with iOS 27.3.
 - 5 accessibility tests: light on iPad, dark and Search on iPhone and iPad, largest text and text growth on iPhone.
 
 `testDark` needs a device in dark mode: `xcrun simctl ui <device> appearance dark`.

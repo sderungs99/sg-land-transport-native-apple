@@ -11,6 +11,7 @@ struct FavoritesScreen: View {
     var body: some View {
         NavigationStack(path: $path) {
             content
+                .cityHeader()
                 .navigationTitle("Favorite Buses")
                 .toolbar { AboutMenu() }
                 .navigationDestination(for: BusStop.self) { stop in
@@ -25,7 +26,6 @@ struct FavoritesScreen: View {
     @ViewBuilder private var content: some View {
         if favorites.services.isEmpty {
             List {
-                CityHeaderSection()
                 ContentUnavailableView(
                     "No Favorites", systemImage: "heart",
                     description: Text("Tap the favorites icon on any bus arrival to add a bus to your favorites")
@@ -33,9 +33,7 @@ struct FavoritesScreen: View {
                 .asListMessage()
             }
         } else {
-            LiveList(data: arrivals, refresh: refresh) {
-                CityHeaderSection()
-            } rows: { board in
+            LiveList(data: arrivals, refresh: refresh) { board in
                 ForEach(FavoriteGroup.groups(of: favorites.services, board: board, from: location.position, in: app.network)) { group in
                     Section {
                         ForEach(group.services) { service in

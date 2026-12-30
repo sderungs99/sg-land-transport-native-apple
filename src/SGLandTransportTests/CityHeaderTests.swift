@@ -12,6 +12,7 @@ struct CityHeaderTests {
         window = UIWindow(windowScene: scene)
         window.addSubview(view)
         view.frame = CGRect(x: 0, y: 0, width: 400, height: 280)
+        view.scale = 0.4
         window.isHidden = false
     }
 
@@ -26,6 +27,14 @@ struct CityHeaderTests {
     func skyFollowsTheColourScheme(isDark: Bool, brightness: Range<Int>) {
         view.isDark = isDark
         #expect(brightness.contains(Int(snapshot()[399].green)))
+    }
+
+    @Test func fillsAFrameThatIsWiderAndTallerThanTheArt() {
+        view.scale = 0.2 // The art is 240 by 140 points, in the middle of the bottom edge.
+        let pixels = snapshot()
+        #expect(pixels.allSatisfy { $0.alpha == 255 })
+        let groundLine = pixels[256 * 400..<257 * 400]
+        #expect(groundLine.first == groundLine.last && groundLine.first != pixels.first)
     }
 
     @Test(arguments: [(playback: CityArtView.Playback.playing, moves: true), (playback: .paused, moves: false)])

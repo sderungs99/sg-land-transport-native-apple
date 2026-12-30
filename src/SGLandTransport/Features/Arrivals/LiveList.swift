@@ -1,15 +1,13 @@
 import SwiftUI
 
 /// A list of live data with its loading, empty and error states.
-struct LiveList<Value: Collection, Header: View, Rows: View>: View {
+struct LiveList<Value: Collection, Rows: View>: View {
     let data: LiveData<Value>
     let refresh: () async -> Void
-    @ViewBuilder let header: Header
     @ViewBuilder let rows: (Value) -> Rows
 
     var body: some View {
         List {
-            header
             if let value = data.value {
                 if let failure = data.failure, let loadedAt = data.loadedAt {
                     StaleNotice(failure: failure, loadedAt: loadedAt, retry: refresh)

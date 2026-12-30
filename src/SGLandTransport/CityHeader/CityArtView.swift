@@ -10,6 +10,8 @@ struct CityArtView: UIViewRepresentable {
     }
 
     let playback: Playback
+    /// Points per unit of the art. It stands centred on the bottom edge, and its sky, ground line and water fill the rest of the frame.
+    let scale: CGFloat
 
     func makeUIView(context: Context) -> CityArtUIView {
         CityArtUIView()
@@ -18,6 +20,7 @@ struct CityArtView: UIViewRepresentable {
     func updateUIView(_ view: CityArtUIView, context: Context) {
         view.isDark = context.environment.colorScheme == .dark
         view.playback = playback
+        view.scale = scale
     }
 }
 
@@ -30,6 +33,14 @@ final class CityArtUIView: UIView {
         didSet {
             if isDark != oldValue {
                 redraw()
+            }
+        }
+    }
+
+    var scale: CGFloat = 0 {
+        didSet {
+            if scale != oldValue {
+                setNeedsLayout()
             }
         }
     }
@@ -73,17 +84,17 @@ final class CityArtUIView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        let scale = max(bounds.width / art.size.width, bounds.height / art.size.height)
         guard scale > 0 else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let displayScale = traitCollection.displayScale
-        let inset = (bounds.width - art.size.width * scale) / 2
-        root.position.x = (inset * displayScale).rounded() / displayScale
+        root.position = CGPoint(
+            x: ((bounds.width - art.size.width * scale) / 2 * displayScale).rounded() / displayScale,
+            y: ((bounds.height - art.size.height * scale) * displayScale).rounded() / displayScale)
         root.setAffineTransform(CGAffineTransform(scaleX: scale, y: scale))
         CATransaction.commit()
 
-        // Bitmaps scale down well and up a little, so a header that stretches with a scroll is not drawn every frame.
+        // Bitmaps scale down well and up a little, so the art is not drawn for every frame of a window that changes size.
         let pixels = scale * displayScale
         if pixels > drawnScale * 1.25 || pixels < drawnScale / 2 {
             drawnScale = pixels
