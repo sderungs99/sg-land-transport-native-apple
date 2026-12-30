@@ -2,6 +2,7 @@ import CoreGraphics
 import Foundation
 
 /// The skyline and its motion. CityArt.json was converted once from the Flutter app's Flare file, with the exporter in commit 7aaf1e8.
+/// Its sky, water, ground line and glow were then extended past `size`, for screens that show more, and the helicopter fades in and out.
 nonisolated struct CityArt: Decodable {
     let size: CGSize
     let duration: TimeInterval

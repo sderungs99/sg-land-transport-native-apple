@@ -9,8 +9,7 @@ struct ArrivalsScreen: View {
     @State private var selection: ServiceSelection?
 
     var body: some View {
-        LiveList(data: arrivals, refresh: refresh) {
-        } rows: { services in
+        LiveList(data: arrivals, refresh: refresh) { services in
             if services.isEmpty {
                 ContentUnavailableView("No Services", systemImage: "bus", description: Text("No bus services call at this stop."))
                     .asListMessage()

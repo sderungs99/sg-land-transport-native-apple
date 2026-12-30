@@ -8,6 +8,7 @@ struct NearbyScreen: View {
     var body: some View {
         NavigationStack(path: $path) {
             content
+                .cityHeader()
                 .navigationTitle("Nearby Stops")
                 .toolbar { AboutMenu() }
                 .navigationDestination(for: BusStop.self) { stop in
@@ -19,7 +20,6 @@ struct NearbyScreen: View {
 
     private var content: some View {
         List {
-            CityHeaderSection()
             switch location.state {
             case .searching:
                 ProgressView("Looking for nearby bus stops...").asListMessage()

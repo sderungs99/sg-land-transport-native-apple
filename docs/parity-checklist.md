@@ -91,7 +91,7 @@ Status values: `pass`, `gap` (not fully proven) and `dropped` (left out on purpo
 | G4 | About also offers open-source licences (from `AboutListTile`) | `features/home/presentation/drawer.dart:26` | The native app contains no third-party code, so there are no licences to list | dropped |
 | G5 | Review prompt on a launch at least 7 days after the first and the 10th or later. Prompting resets both | `features/rate_app/application/rate_app_service.dart:17` | Unit `reviewPromptNeedsTenLaunchesAndSevenDays`, `reviewPromptWaitsForTheTenthLaunch`. Apple decides whether the prompt appears | pass |
 | G6 | Reference data refreshes after 30 days | `database/database.dart:64` | Unit `refreshesAfterThirtyDays`, `downloadsUntilAnEmptyPageAndReplacesTheOldCopy` | pass |
-| G7 | Animated city header behind the title | `features/home/presentation/dashboard_screen.dart:93` | Rebuilt, as you decided. Unit `CityHeaderTests`, image comparison with Flutter | pass |
+| G7 | Animated city header behind the title | `features/home/presentation/dashboard_screen.dart:93` | Rebuilt, as you decided. Unit `CityHeaderTests`, UI test `testSkylineLeavesAndReturns`, image comparison with Flutter | pass |
 | G8 | "Buses" drawer row does nothing | `features/home/presentation/drawer.dart:21` | Not ported: it has no effect | dropped |
 | G9 | iPhone and iPad, all current orientations | `ios/Runner/Info.plist` | Flow tests, including `testLandscape`, and audits on iPhone and iPad | pass |
 | G10 | Analytics screen views and searches, Crashlytics, Performance | `routing/app_router.dart:18`, `main.dart:19` | Removed, as you decided | dropped |

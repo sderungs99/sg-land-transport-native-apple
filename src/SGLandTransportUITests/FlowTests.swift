@@ -215,6 +215,64 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
     }
 
+    func testSkylineLeavesAndReturns() throws {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        var scenario = TestApp.Scenario()
+        scenario.stored = ["flutter.favouriteServiceNoKey": ["01012~7"]]
+        let app = try TestApp(scenario)
+        XCTAssertTrue(app.shows("Hotel Grand Pacific"))
+        assertSky(in: app, isVisible: true, "At rest")
+        drag(app, from: 0.8, to: 0.2)
+        assertSky(in: app, isVisible: false, "Scrolled")
+        drag(app, from: 0.3, to: 0.9)
+        assertSky(in: app, isVisible: true, "Scrolled back")
+
+        drag(app, from: 0.8, to: 0.2)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        assertSky(in: app, isVisible: false, "Rotated while scrolled")
+        for _ in 0..<2 { drag(app, from: 0.3, to: 0.7) }
+        assertSky(in: app, isVisible: true, "Scrolled back in landscape")
+        XCUIDevice.shared.orientation = .portrait
+        assertSky(in: app, isVisible: true, "Rotated back")
+
+        app.tapButton("Favorite Buses")
+        XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
+        drag(app, from: 0.25, to: 0.85)
+        assertSky(in: app, isVisible: true, "Pulled to refresh")
+    }
+
+    private func drag(_ app: TestApp, from start: CGFloat, to end: CGFloat) {
+        let list = app.ui.collectionViews.firstMatch
+        list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
+            .press(forDuration: 0.05, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
+    }
+
+    private func assertSky(in app: TestApp, isVisible: Bool, _ step: String) {
+        // The clear sky is 28 of 255 bluer than it is red, the plain background at most 5.
+        let expected = isVisible ? 25...31 : 0...8
+        let deadline = Date.now + 5
+        var tint = skyTint(in: app)
+        while !expected.contains(tint), .now < deadline { tint = skyTint(in: app) }
+        XCTAssertTrue(expected.contains(tint), "\(step): \(tint) is not in \(expected)")
+    }
+
+    /// The most that any pixel between the title and the button at the top right is bluer than it is red. Clouds and glow are less blue.
+    private func skyTint(in app: TestApp) -> Int {
+        let bar = app.ui.navigationBars.firstMatch.screenshot().image
+        let (width, height) = (Int(bar.size.width * 0.1), 44)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let area = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { _ in
+            bar.draw(at: CGPoint(x: -bar.size.width * 0.72, y: 0))
+        }
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        CGContext(
+            data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        )?.draw(area.cgImage!, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return stride(from: 0, to: pixels.count, by: 4).map { Int(pixels[$0 + 2]) - Int(pixels[$0]) }.max() ?? 0
+    }
+
     func testAboutAndShare() throws {
         let app = try TestApp()
         app.tapButton("More")
