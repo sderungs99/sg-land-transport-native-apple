@@ -57,13 +57,17 @@ private struct BusTimes: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
         layout {
             ForEach(buses.indices, id: \.self) { index in
+                if index > 0 { Divider() }
                 BusTime(bus: buses[index], now: now)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -74,12 +78,12 @@ private struct BusTime: View {
     var body: some View {
         if let bus {
             let countdown = Countdown(to: bus.arrival, from: now)
-            HStack(spacing: 4) {
-                if let load = bus.load { LoadSymbol(load: load) }
+            VStack(alignment: .leading, spacing: 6) {
                 switch countdown {
                 case .arriving: Text("Arr")
                 case .minutes(let minutes): Text("\(minutes) min").monospacedDigit()
                 }
+                if let load = bus.load { LoadMeter(load: load) }
             }
             .accessibilityElement()
             .accessibilityLabel(bus.load.map { Text("\(countdown.spoken), \(Text($0.name))") } ?? countdown.spoken)

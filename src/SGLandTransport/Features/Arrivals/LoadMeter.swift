@@ -1,13 +1,21 @@
 import SwiftUI
 
-/// Each load has its own symbol, so that colour is never the only difference.
-struct LoadSymbol: View {
+/// Each load fills its own number of bars, so that colour is never the only difference.
+struct LoadMeter: View {
     let load: ServiceArrivals.Load
+    @ScaledMetric private var barWidth: CGFloat = 16
+    @ScaledMetric private var barHeight: CGFloat = 5
 
     var body: some View {
-        Image(systemName: load.symbol)
-            .foregroundStyle(load.color)
-            .accessibilityHidden(true)
+        HStack(spacing: 3) {
+            ForEach(1...3, id: \.self) { bar in
+                Capsule()
+                    .fill(bar <= load.filledBars ? load.color : Color.primary.opacity(0.15))
+                    .frame(maxWidth: barWidth)
+                    .frame(height: barHeight)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -15,10 +23,9 @@ struct LoadLegend: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach([ServiceArrivals.Load.seats, .standing, .limitedStanding], id: \.self) { load in
-                Label {
+                HStack(spacing: 10) {
+                    LoadMeter(load: load).layoutPriority(1)
                     Text(load.name).foregroundStyle(.detail)
-                } icon: {
-                    LoadSymbol(load: load)
                 }
             }
         }
@@ -34,11 +41,11 @@ extension ServiceArrivals.Load {
         }
     }
 
-    var symbol: String {
+    var filledBars: Int {
         switch self {
-        case .seats: "person"
-        case .standing: "person.2"
-        case .limitedStanding: "person.3.fill"
+        case .seats: 1
+        case .standing: 2
+        case .limitedStanding: 3
         }
     }
 
