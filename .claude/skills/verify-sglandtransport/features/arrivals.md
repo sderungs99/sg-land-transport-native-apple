@@ -5,7 +5,7 @@ A stop's screen lists its bus services with the next three arrivals and how full
 ## Sub-features
 
 - `arrivals-times` shows up to three times per service: `Arr`, minutes or `n/a`.
-- `arrivals-load` shows the load as a symbol, a color and a spoken label, with a legend.
+- `arrivals-load` shows the load as a three-bar meter, a color and a spoken label, with a legend.
 - `arrivals-refresh` updates every 20 s and on pull.
 - `arrivals-not-running` marks services without buses as `Not In Operation`.
 - `arrivals-offline` explains a failure and offers `Retry`.

@@ -29,7 +29,7 @@ final class FlowTests: XCTestCase {
         app.ui.swipeUp()
         app.ui.swipeUp()
         for load in ["Seats available", "Standing available", "Limited standing"] {
-            XCTAssertTrue(app.ui.staticTexts[load].exists, "The legend explains the symbol for \(load)")
+            XCTAssertTrue(app.ui.staticTexts[load].exists, "The legend explains the meter for \(load)")
         }
     }
 
