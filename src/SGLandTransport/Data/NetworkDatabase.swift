@@ -75,15 +75,14 @@ nonisolated final class NetworkDatabase: Sendable {
         let candidates = onward.isEmpty ? calls : onward
         guard let call = candidates.dropFirst(heading.visit - 1).first ?? candidates.first else { return nil }
 
-        let stops = rows("""
-            SELECT \(Self.stopColumns) FROM call JOIN stop ON stop.code = call.stop
-            WHERE service = ? AND direction = ? AND sequence BETWEEN ? AND ? ORDER BY sequence
-            """, service, call.direction, call.sequence, call.end ?? Int.max) { $0.stop }
+        func stops(_ range: ClosedRange<Int>) -> [BusStop] {
+            rows("""
+                SELECT \(Self.stopColumns) FROM call JOIN stop ON stop.code = call.stop
+                WHERE service = ? AND direction = ? AND sequence BETWEEN ? AND ? ORDER BY sequence
+                """, service, call.direction, range.lowerBound, range.upperBound) { $0.stop }
+        }
         let details = rows("SELECT * FROM service WHERE number = ? AND direction = ?", service, call.direction) { $0.service }.first
-        let previous = rows("SELECT count(*) FROM call WHERE service = ? AND direction = ? AND sequence < ?", service, call.direction, call.sequence) {
-            $0.int(0)
-        }.first ?? 0
-        return Trip(service: details, previousStops: previous, stops: stops)
+        return Trip(service: details, previousStops: stops(Int.min...call.sequence - 1), stops: stops(call.sequence...(call.end ?? Int.max)))
     }
 
     func counts() -> (stops: Int, services: Int, calls: Int) {

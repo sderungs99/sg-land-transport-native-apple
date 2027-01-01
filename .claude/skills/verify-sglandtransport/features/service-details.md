@@ -1,11 +1,12 @@
 # Service details
 
-A sheet with a bus's operator, category and frequency, and the rest of its route from the stop the user came from.
+A sheet with a bus's operator, category and frequency, and its route as a line from the stop the user came from.
 
 ## Sub-features
 
-- `details-facts` shows operator, category and four frequency bands.
+- `details-facts` shows operator, category and four frequency bands. The current one says `Now`.
 - `details-route` shows the number of previous stops, then the stops from here to the end.
+- `details-previous` lists the previous stops after a tap, and hides them after another.
 - `details-open-stop` closes the sheet and opens another stop.
 - `details-close` goes back to where the user was.
 
@@ -19,8 +20,9 @@ A sheet with a bus's operator, category and frequency, and the rest of its route
 Preconditions: the baseline. Bus 7 is running.
 
 - **Open from a stop.** Tap `Hotel Grand Pacific, 01012 | Victoria St, 52 m`, then tap the row `Bus 7, to`. The heading `Bus 7 Details` appears.
-- **Facts.** `Operator, SBST`, `Category, TRUNK` and `From 06:30 to 08:30, 09-12 mins` appear.
+- **Facts.** `7  to Bedok Int, SBS Transit · Trunk` and `9–12, Morning, 06:30–08:30` appear. The band that covers the time in Singapore says `Now` in place of its name. From midnight to 06:30 none does.
 - **Route.** `27 previous stops`, then `Hotel Grand Pacific, 01012 | Victoria St` as the first stop.
+- **Previous stops.** Tap `27 previous stops`. The list starts with `Clementi Int, 17009 | Clementi Ave 3`. Tap `27 previous stops` again, and it is gone.
 - **Go on.** Tap `Opp Bugis Stn Exit C, 01112 | Victoria St`. The sheet closes, and the header reads `Opp Bugis Stn Exit C` and `01112 | Victoria St` with that stop's buses.
 - **Close.** Go back, open the details again and tap `Close`. The same stop is on screen. Its times can be newer, because they refresh at once.
 - **Open from a favorite.** Add bus 7 as in [favorites.md](favorites.md), tap `Favorite Buses`, then tap the row `Bus 7, to`. The same sheet appears. Tap `Opp Bugis Stn Exit C, 01112 | Victoria St`. The stop opens inside the `Favorite Buses` tab, and going back leads to the favorites. Remove the favorite afterwards.
