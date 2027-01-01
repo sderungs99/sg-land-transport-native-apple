@@ -1,11 +1,11 @@
 ---
 name: verify-refresh-order
-description: Check that an older refresh of live bus arrivals never overrides a newer one, by running the real LiveData.refresh through every order of overlapping refreshes. Use after changing LiveData, poll, whileVisible, the Retry button, pull to refresh, or how ArrivalsScreen or FavoritesScreen load arrivals, and when arrival times jump back, a favorite vanishes from the list, or a connection error shows over current times.
+description: Check that an older refresh of live bus arrivals never overrides the times of a newer one, by running the real LiveData.refresh through every order of overlapping refreshes. Use after changing LiveData, poll, whileVisible, the Retry button, pull to refresh, or how ArrivalsScreen or FavoritesScreen load arrivals, and when arrival times jump back, a favorite vanishes from the list, or a connection error shows over current times.
 ---
 
 # Verify the order of refreshes
 
-**Property:** an older refresh never overrides what a newer one put on screen.
+**Property:** an older refresh never overrides the times that a newer one put on screen, neither with its own times nor with its error.
 
 **Harm:** someone waiting for a bus sees older times presented as current, sees an error over times that are fine, or loses a favorite from the list until the next refresh.
 
@@ -62,7 +62,7 @@ Follow the steps in the app's code:
 
 ## Coverage
 
-Sync commit: `c1a4ac670884b906cb91fedd98044f145e73b3a9`
+Sync commit: `37132161250319db22391595d2b258f9ba85ed00`
 
 The check lists the covered files that changed since this commit.
 
@@ -83,7 +83,7 @@ The check lists the covered files that changed since this commit.
 - iOS runs one pull to refresh at a time, and may or may not cancel it when the user leaves. Both are tried.
 - A cancelled request can still end at any later time, with times or an error.
 
-**Not covered:** the SwiftUI views themselves, `DataMallClient`, whether `poll` keeps its 20 s (`LiveUpdateTests.pollsEveryTwentySeconds`), whether a failure is always shown, whether `loadedAt` and `checkedAt` are right (`LiveUpdateTests.aFailedRefreshKeepsTheLastArrivals`), and the animation in `BusQueue`.
+**Not covered:** an older refresh that ends after a newer one failed (if it loads, its times replace the newer error, and if it fails, its error does), the SwiftUI views themselves, `DataMallClient`, whether `poll` keeps its 20 s (`LiveUpdateTests.pollsEveryTwentySeconds`), whether a failure is always shown, whether `loadedAt` and `checkedAt` are right (`LiveUpdateTests.aFailedRefreshKeepsTheLastArrivals`), and the animation in `BusQueue`.
 
 ## Update
 
