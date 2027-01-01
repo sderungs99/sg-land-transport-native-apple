@@ -146,6 +146,25 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(try TestApp(next).shows("No Favorites"))
     }
 
+    func testColumnsReachBehindTabBarInEveryTab() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only iPad has the tab bar above the columns")
+        var next = TestApp.Scenario()
+        next.stored = nil
+        let tabs = ["Nearby Stops", "Favorite Buses", "Search"]
+        // The tab that opens at launch was always right. The others were too low the first time they were shown.
+        for (launch, scenario) in [("Nearby Stops", TestApp.Scenario()), ("Favorite Buses", next)] {
+            let app = try TestApp(scenario)
+            let bar = app.ui.navigationBars[launch]
+            XCTAssertTrue(bar.waitForExistence(timeout: 5))
+            let top = bar.frame.minY
+            for tab in tabs.filter({ $0 != launch }) + [launch, "Favorite Buses"] {
+                app.tapButton(tab)
+                XCTAssertTrue(app.ui.navigationBars[tab].waitForExistence(timeout: 5))
+                XCTAssertEqual(app.ui.navigationBars[tab].frame.minY, top, accuracy: 1, "\(tab) after a launch on \(launch)")
+            }
+        }
+    }
+
     func testOfflineRetry() throws {
         var scenario = TestApp.Scenario()
         scenario.failures = 1
