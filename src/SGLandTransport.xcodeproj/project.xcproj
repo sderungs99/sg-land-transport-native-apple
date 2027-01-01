@@ -53,7 +53,6 @@
         {
           "kind": "script",
           "name": "Bundle DataMall Key",
-          "run-on-every-build": true,
           "input-paths": [
             "$(SRCROOT)/bundle-key.sh",
             "$(SRCROOT)/ci_scripts/datamall-key",
@@ -61,6 +60,7 @@
           "output-paths": [
             "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/DataMallKey.txt",
           ],
+          "run-on-every-build": true,
           "shell": "/bin/sh",
           "script": "/bin/sh \"$SCRIPT_INPUT_FILE_0\"",
         },
