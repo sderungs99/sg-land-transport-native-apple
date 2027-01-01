@@ -15,6 +15,7 @@ struct DetailSplitView<Sidebar: View, Placeholder: View>: View {
             sidebar
                 .toolbar(removing: .sidebarToggle)
                 .navigationSplitViewColumnWidth(min: 320, ideal: 330)
+                .background { TabBarInsetUpdate() }
         } detail: {
             NavigationStack(path: $opened.path) {
                 Group {
@@ -38,6 +39,30 @@ struct DetailSplitView<Sidebar: View, Placeholder: View>: View {
         .onChange(of: width, initial: true) { opened.isCompact = width == .compact }
         .onChange(of: opened.isCompact || opened.root != nil ? nil : suggestion, initial: true) { _, suggestion in
             if let suggestion { opened.root = .stop(suggestion) }
+        }
+    }
+}
+
+/// Lets the split view around it reach up behind the tab bar of iPad the first time its tab is shown.
+///
+/// UIKit keeps the content of a tab below the tab bar, unless that content is a split view or navigation controller. It looks when the tab
+/// appears, but SwiftUI adds the split view just after that. UIKit looks again when the additional insets change. Seen on iOS 27.3.
+/// This is a view and not a controller, because a second controller in the tab also keeps the content below the tab bar.
+private struct TabBarInsetUpdate: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView { InsetUpdatingView() }
+    func updateUIView(_ view: UIView, context: Context) {}
+
+    private final class InsetUpdatingView: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil, let tab = splitViewController?.parent else { return }
+            let insets = tab.additionalSafeAreaInsets
+            tab.additionalSafeAreaInsets.top += 1
+            tab.additionalSafeAreaInsets = insets
+        }
+
+        private var splitViewController: UISplitViewController? {
+            sequence(first: self as UIResponder, next: \.next).lazy.compactMap { $0 as? UISplitViewController }.first
         }
     }
 }
