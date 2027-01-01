@@ -44,6 +44,19 @@ struct LiveUpdateTests {
         #expect(data.failure == nil)
     }
 
+    @Test(arguments: [Result<Int, DataMallError>.success(1), .failure(.status(500))])
+    func anOlderRefreshNeverOverridesANewerOne(older: Result<Int, DataMallError>) async {
+        let data = LiveData<Int>()
+        await data.refresh(now: { Date(timeIntervalSince1970: 3) }) {
+            // The newer refresh starts and loads while this one waits for its answer.
+            await data.refresh(now: { Date(timeIntervalSince1970: 2) }) { 2 }
+            return try older.get()
+        }
+        #expect(data.value == 2)
+        #expect(data.failure == nil)
+        #expect(data.loadedAt == Date(timeIntervalSince1970: 2))
+    }
+
     @Test func positionFollowsMovesOfFiveMetres() async {
         let start = Coordinate(latitude: 1.3, longitude: 103.8)
         let metre = 1 / 111_195.0

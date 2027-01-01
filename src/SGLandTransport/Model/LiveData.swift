@@ -12,15 +12,25 @@ final class LiveData<Value> {
     /// The time of the latest refresh, successful or not. Countdowns are measured from here.
     private(set) var checkedAt = Date.distantPast
 
+    /// Refreshes can overlap, and their answers can arrive in any order. Each one gets a number when it starts.
+    @ObservationIgnored private var started = 0
+    /// The refresh that loaded `value`.
+    @ObservationIgnored private var shown = 0
+
     func refresh(now: () -> Date, _ load: () async throws -> Value) async {
+        started += 1
+        let number = started
         do {
             let new = try await load()
+            // A newer refresh has loaded meanwhile. Its value stays.
+            guard number > shown else { return }
+            shown = number
             value = new
             loadedAt = now()
             failure = nil
         } catch {
-            // Leaving the screen cancels the request. That is not a failure to report.
-            guard !Task.isCancelled else { return }
+            // Leaving the screen cancels the request. That is not a failure to report, and neither is one older than `value`.
+            guard !Task.isCancelled, number > shown else { return }
             failure = error.localizedDescription
         }
         checkedAt = now()

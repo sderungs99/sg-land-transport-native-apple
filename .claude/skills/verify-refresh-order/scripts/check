@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Runs the real LiveData.refresh through every order of steps, up to a bound. See SKILL.md next to this folder.
+
+check              checks the code in the working tree
+check --self-test  shows that each rule can fail, and that all of them can hold
+
+Exit codes: 0 every rule holds, 3 only known findings, 1 a new break, 2 the check could not run or no longer fits the code.
+"""
+import argparse, concurrent.futures, json, pathlib, re, subprocess, sys, tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
+LIVE_DATA = ROOT / "src/SGLandTransport/Model/LiveData.swift"
+
+RULES = {
+    "newestTimesShown": "The times of an older refresh never replace those of a newer one.",
+    "noOutdatedFailure": "The failure of an older refresh is never shown over newer times.",
+    "failureKeepsTimes": "Once times were loaded, a failed refresh never removes them.",
+    "leavingIsSilent": "A refresh that was cancelled by leaving the screen never shows a failure.",
+}
+# Rules with an open finding in SKILL.md. Remove a rule from here once it is fixed.
+KNOWN = set()
+
+# (refreshes, visits elsewhere). Both run, side by side.
+BOUNDS = [(4, 1), (3, 2)]
+# As in project.xcproj: SWIFT_VERSION, SWIFT_DEFAULT_ACTOR_ISOLATION, SWIFT_APPROACHABLE_CONCURRENCY.
+FLAGS = ["-O", "-swift-version", "5", "-default-isolation", "MainActor",
+         "-enable-upcoming-feature", "NonisolatedNonsendingByDefault", "-enable-upcoming-feature", "InferIsolatedConformances"]
+
+# Edits to a temporary copy of LiveData.swift for --self-test, one per rule. Each is (text, replacement).
+BREAKS = {
+    "newestTimesShown": ("            guard number > shown else { return }\n            shown = number\n", "            shown = max(shown, number)\n"),
+    "noOutdatedFailure": ("guard !Task.isCancelled, number > shown else", "guard !Task.isCancelled else"),
+    "failureKeepsTimes": ("            failure = error.localizedDescription\n", "            failure = error.localizedDescription\n            value = nil\n"),
+    "leavingIsSilent": ("guard !Task.isCancelled, number > shown else", "guard number > shown else"),
+}
+
+
+def run(*command):
+    return subprocess.run([str(c) for c in command], capture_output=True, text=True, cwd=ROOT)
+
+
+def stop(message):
+    print(message, file=sys.stderr)
+    sys.exit(2)
+
+
+def explore(live_data, folder, bounds):
+    """Compiles the file with the explorer and returns one report for all bounds."""
+    program = pathlib.Path(folder) / "refresh-orders"
+    built = run("xcrun", "--sdk", "macosx", "swiftc", *FLAGS, live_data, HERE / "RefreshOrders.swift", "-o", program)
+    if built.returncode:
+        raise RuntimeError(f"Does not compile:\n{built.stderr}")
+    with concurrent.futures.ThreadPoolExecutor() as pool:
+        results = list(pool.map(lambda bound: run(program, *bound), bounds))
+    broken = {}
+    lines = []
+    for (refreshes, leaves), result in zip(bounds, results):
+        if result.returncode:
+            raise RuntimeError(result.stderr or f"The explorer stopped with {result.returncode}")
+        report = json.loads(result.stdout)
+        lines.append(f"{report['orders']:,} orders of up to {refreshes} refreshes and {leaves} visit(s) elsewhere")
+        for rule, story in report["broken"].items():
+            if rule not in broken or len(story) < len(broken[rule]):
+                broken[rule] = story
+    return broken, lines
+
+
+def edited(text, old, new):
+    if text.count(old) != 1:
+        raise RuntimeError(f"The self-test no longer fits LiveData.swift. Expected this text once:\n{old}")
+    return text.replace(old, new)
+
+
+def report_changes():
+    """Names the covered files that differ from the commit this check was last confirmed against."""
+    skill = (HERE.parent / "SKILL.md").read_text()
+    commit = re.search(r"Sync commit: `(\w+)`", skill).group(1)
+    files = sorted(set(re.findall(r"`(src/[^`:]+\.swift)`", skill.split("## Coverage")[1])))
+    missing = [file for file in files if not (ROOT / file).exists()]
+    changed = run("git", "diff", "--name-only", commit, "--", *files)
+    if changed.returncode:
+        print(f"Cannot compare with the sync commit {commit[:7]}: {changed.stderr.strip()}")
+    elif changed.stdout or missing:
+        print(f"Covered files changed since the sync commit {commit[:7]}. Compare them with the Coverage table in SKILL.md:")
+        print("".join(f"  {file}\n" for file in sorted(set(changed.stdout.split() + missing))), end="")
+    else:
+        print(f"Covered files are unchanged since the sync commit {commit[:7]}.")
+
+
+def check():
+    report_changes()
+    with tempfile.TemporaryDirectory() as folder:
+        broken, lines = explore(LIVE_DATA, folder, BOUNDS)
+    print("Ran " + ", and ".join(lines) + ".\n")
+    for rule, sentence in RULES.items():
+        status = "holds" if rule not in broken else "KNOWN FINDING" if rule in KNOWN else "NEW BREAK"
+        print(f"{status:14} {rule}: {sentence}")
+        for number, step in enumerate(broken.get(rule, []), 1):
+            print(f"{'':16}{number}. {step}")
+    fixed = KNOWN - set(broken)
+    if fixed:
+        print(f"\nNo longer broken: {', '.join(sorted(fixed))}. Remove from KNOWN in scripts/check.")
+    if set(broken) - KNOWN:
+        return 1
+    return 3 if broken else 0
+
+
+def self_test():
+    original = LIVE_DATA.read_text()
+    variants = {"is the code as it is": (original, None)}
+    for rule, change in BREAKS.items():
+        variants[f"breaks {rule}"] = (edited(original, *change), rule)
+
+    def attempt(item):
+        name, (text, rule) = item
+        with tempfile.TemporaryDirectory() as folder:
+            copy = pathlib.Path(folder) / "LiveData.swift"
+            copy.write_text(text)
+            broken, _ = explore(copy, folder, BOUNDS if rule is None else [(3, 1)])
+        return name, set(broken), {rule} - {None}
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        results = list(pool.map(attempt, variants.items()))
+    for name, broken, expected in results:
+        print(f"{'ok' if broken == expected else 'WRONG':6} variant that {name}: broken rules: {', '.join(sorted(broken)) or 'none'}")
+    return 0 if all(broken == expected for _, broken, expected in results) else 2
+
+
+parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+parser.add_argument("--self-test", action="store_true")
+try:
+    sys.exit(self_test() if parser.parse_args().self_test else check())
+except RuntimeError as error:
+    stop(error)
