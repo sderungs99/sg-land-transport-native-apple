@@ -36,6 +36,9 @@ struct TestApp {
 
     private final class Token {}
 
+    /// Whether a list and what was opened from it are next to each other. In landscape, a large iPhone also has room, but is not covered here.
+    var isWide: Bool { min(ui.frame.width, ui.frame.height) > 600 }
+
     /// The first element of any type whose label contains the text.
     func element(_ text: String) -> XCUIElement {
         ui.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch

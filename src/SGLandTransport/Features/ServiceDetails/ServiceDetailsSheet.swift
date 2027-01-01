@@ -17,18 +17,22 @@ extension View {
 }
 
 private struct ServiceDetailsSheet: ViewModifier {
-    @Environment(AppModel.self) private var app
     @Binding var selection: ServiceSelection?
     let openStop: (BusStop) -> Void
 
     func body(content: Content) -> some View {
         content.sheet(item: $selection) { selected in
-            ServiceDetailsScreen(
-                service: selected.service,
-                trip: app.network.trip(of: selected.service, from: selected.stop.code, heading: selected.heading),
-                now: app.now,
-                openStop: openStop
-            )
+            NavigationStack {
+                ServiceDetailsScreen(selection: selected) { stop in
+                    selection = nil
+                    openStop(stop)
+                }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { selection = nil }
+                    }
+                }
+            }
         }
     }
 }

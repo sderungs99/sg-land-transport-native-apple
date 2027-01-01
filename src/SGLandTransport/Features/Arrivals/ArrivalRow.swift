@@ -39,6 +39,7 @@ private struct ArrivalSummary: View {
             case .notInOperation: Text("Not In Operation").foregroundStyle(.detail)
             }
         }
+        .foregroundStyle(Color.primary)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }

@@ -9,7 +9,7 @@ struct BusStopRow: View {
         LabeledContent {
             if let metres { Text(metres.asMetres).foregroundStyle(.detail) }
         } label: {
-            Text(stop.name.highlighting(highlight))
+            Text(stop.name.highlighting(highlight)).foregroundStyle(Color.primary)
             Text("\(stop.code) | \(stop.road)".highlighting(highlight)).foregroundStyle(.detail)
         }
     }
@@ -26,7 +26,7 @@ extension String {
         var rest = result.startIndex
         while !text.isEmpty, let range = result[rest...].range(of: text, options: .caseInsensitive) {
             result[range].inlinePresentationIntent = .stronglyEmphasized
-            result[range].foregroundColor = .accentColor
+            result[range].foregroundColor = .blue
             rest = range.upperBound
         }
         return result
