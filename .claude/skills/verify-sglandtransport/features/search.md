@@ -32,4 +32,5 @@ Preconditions: the baseline.
 - Do not tap the field by its label. The prompt in the middle of the screen has the same text.
 - `text` adds to what is in the field, unless that is selected.
 - On iPhone the field sits above the keyboard, with `Close` next to it. On iPad it moves to the top when it gets the focus. Inspect again before you tap by position.
+- `press_key` hides the keyboard of the simulator, and it stays hidden after a relaunch. On iPhone the field is then at the bottom of the screen. Use `set_keyboard` with `state: "show"` before you check that the keyboard opens.
 - The app does not return to `Search` after a relaunch. It opens the tab that was used before it.
