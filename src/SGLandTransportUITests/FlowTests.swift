@@ -130,13 +130,29 @@ final class FlowTests: XCTestCase {
         app.openHotelGrandPacific()
         app.tapButton("Bus 7, to Bedok Int")
         XCTAssertTrue(app.shows("Bus 7 Details"))
-        XCTAssertTrue(app.shows("Operator, SBST"))
-        XCTAssertTrue(app.shows("previous stops"))
-        XCTAssertTrue(app.shows("From 06:30 to 08:30"))
+        XCTAssertTrue(app.shows("SBS Transit · Trunk"))
+        XCTAssertTrue(app.shows("9–12, Morning, 06:30–08:30"))
+        XCTAssertTrue(app.shows("8–12, Now, 08:31–16:59"))
 
         app.tapButton("Opp Bugis Stn")
         XCTAssertTrue(app.ui.navigationBars["Opp Bugis Stn Exit C"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.ui.navigationBars["Bus 7 Details"].waitForNonExistence(timeout: 5))
+    }
+
+    func testPreviousStopsExpand() throws {
+        let app = try TestApp()
+        app.openHotelGrandPacific()
+        app.tapButton("Bus 7, to Bedok Int")
+        XCTAssertTrue(app.shows("27 previous stops"))
+        XCTAssertFalse(app.element("Clementi Int, 17009").exists)
+        app.tapButton("27 previous stops")
+        XCTAssertTrue(app.shows("Clementi Int, 17009"))
+        app.tapButton("27 previous stops")
+        XCTAssertTrue(app.element("Clementi Int, 17009").waitForNonExistence(timeout: 5))
+
+        app.tapButton("27 previous stops")
+        app.tapButton("Clementi Int, 17009")
+        XCTAssertTrue(app.ui.navigationBars["Clementi Int"].waitForExistence(timeout: 5))
     }
 
     func testSearchToArrivals() throws {

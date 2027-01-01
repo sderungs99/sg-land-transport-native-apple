@@ -47,10 +47,10 @@ Status values: `pass`, `gap` (not fully proven) and `dropped` (left out on purpo
 | ID | Behaviour | Dart source | Check | Status |
 |---|---|---|---|---|
 | D1 | Title "Bus N Details", shown as a modal | `features/bus_services/presentation/bus_service_screen.dart:23`, `routing/app_router.dart:44` | UI test `testServiceDetailsAndRoute` | pass |
-| D2 | Operator and category | `features/bus_services/presentation/bus_service_details.dart:51` | Diff `details info` | pass |
-| D3 | Four frequency bands, "N mins" Native shows "n/a" where Flutter shows "- mins" | `features/bus_services/presentation/bus_service_details.dart:81` | Diff `details info` | pass |
+| D2 | Operator and category Native spells them out, such as "SBS Transit · Trunk" for SBST and TRUNK | `features/bus_services/presentation/bus_service_details.dart:51` | Diff `details info` | pass |
+| D3 | Four frequency bands, "N mins" Native shows them side by side, marks the current one and shows "n/a" where Flutter shows "- mins" | `features/bus_services/presentation/bus_service_details.dart:81` | Diff `details info` | pass |
 | D4 | Route from the current stop to the end, in order | `database/database.dart:390` | Diff `details route`. The route now ends where the bus does | pass |
-| D5 | "N previous stops" first, unless this is the first stop | `features/bus_routes/application/bus_routes_service.dart:31` | Diff `details route` | pass |
+| D5 | "N previous stops" first, unless this is the first stop Native lists them after a tap | `features/bus_routes/application/bus_routes_service.dart:31` | Diff `details route`, UI test `testPreviousStopsExpand` | pass |
 | D6 | Tapping a route stop closes details and opens that stop's arrivals | `features/bus_routes/presentation/bus_route_tile.dart:33` | UI test `testServiceDetailsAndRoute` | pass |
 | D7 | Loading and error states | `features/bus_routes/presentation/bus_route.dart:87`, `features/bus_services/presentation/bus_service_details.dart:114` | Unit `detailsForUnknownDestination`, `anUnknownServiceHasNoTrip` | pass |
 

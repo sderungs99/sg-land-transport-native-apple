@@ -9,6 +9,12 @@ nonisolated struct BusStop: Hashable, Identifiable, Sendable {
 
     var id: String { code }
     var position: Coordinate { Coordinate(latitude: latitude, longitude: longitude) }
+
+    /// Whether the stop is named after an MRT or LRT station, such as "Opp Bugis Stn Exit C". "Stn" also stands for other stations.
+    var isAtTrainStation: Bool {
+        guard let match = name.firstMatch(of: /(\w+) Stn\b/) else { return false }
+        return !["Fire", "Police", "Sub", "Caltex", "Svc"].contains(match.1)
+    }
 }
 
 nonisolated struct BusService: Hashable, Sendable {
@@ -26,6 +32,38 @@ nonisolated struct BusService: Hashable, Sendable {
         let daytime: String
         let eveningPeak: String
         let night: String
+
+        /// The shortest and the longest wait. `nil` when the service does not run in that period, for which DataMall sends "-".
+        func minutes(in period: Period) -> ClosedRange<Int>? {
+            let published = switch period {
+            case .morningPeak: morningPeak
+            case .daytime: daytime
+            case .eveningPeak: eveningPeak
+            case .night: night
+            }
+            let minutes = published.split(separator: "-").compactMap { Int($0) }
+            guard let shortest = minutes.min(), let longest = minutes.max() else { return nil }
+            return shortest...longest
+        }
+    }
+
+    /// The parts of the day for which DataMall publishes a frequency.
+    enum Period: CaseIterable, Sendable {
+        case morningPeak, daytime, eveningPeak, night
+
+        /// `nil` from midnight to 06:30, which has no published frequency.
+        init?(at date: Date) {
+            var singapore = Calendar(identifier: .gregorian)
+            singapore.timeZone = TimeZone(identifier: "Asia/Singapore")!
+            let time = singapore.dateComponents([.hour, .minute], from: date)
+            switch time.hour! * 60 + time.minute! {
+            case ..<(6 * 60 + 30): return nil
+            case ...(8 * 60 + 30): self = .morningPeak
+            case ..<(17 * 60): self = .daytime
+            case ...(19 * 60): self = .eveningPeak
+            default: self = .night
+            }
+        }
     }
 }
 
@@ -40,7 +78,7 @@ nonisolated struct RouteCall: Hashable, Sendable {
 /// The rest of a bus's trip, seen from the stop where someone waits for it.
 nonisolated struct Trip: Hashable, Sendable {
     let service: BusService?
-    let previousStops: Int
+    let previousStops: [BusStop]
     let stops: [BusStop]
 }
 

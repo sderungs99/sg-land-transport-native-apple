@@ -126,7 +126,7 @@ final class AccessibilityTests: XCTestCase {
     }
 
     private static let growing = [
-        "7 previous stops", "From 17:00 to 19:00", "After 19:00", "Frequency", "Route", "14381 | Bt Purmei Ave", "Blk 109", "3967 m",
+        "7 previous stops", "11–12, Evening", "13–16, Night", "Minutes Between Buses", "Route", "14381 | Bt Purmei Ave", "Blk 109", "3967 m",
         "Seats available", "Standing available", "Limited standing",
     ]
 
@@ -146,7 +146,7 @@ final class AccessibilityTests: XCTestCase {
         var heights: [String: CGFloat] = [:]
         func measure(_ texts: ArraySlice<String>) {
             for text in texts {
-                let label = app.ui.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
+                let label = app.ui.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
                 for _ in 0..<25 where !label.exists { app.ui.swipeUp(velocity: .slow) }
                 heights[text] = label.exists ? label.frame.height : 0
             }
@@ -154,7 +154,7 @@ final class AccessibilityTests: XCTestCase {
         app.openHotelGrandPacific()
         app.tapButton("Bus 2, to")
         XCTAssertTrue(app.shows("Bus 2 Details"))
-        measure(["Frequency", "From 17:00 to 19:00", "After 19:00", "Route", "7 previous stops"])
+        measure(["Minutes Between Buses", "11–12, Evening", "13–16, Night", "Route", "7 previous stops"])
         app.tapButton("Close")
         measure(Self.growing[8...])
         app.tapButton("Favorite Buses")

@@ -26,6 +26,7 @@ private struct ServiceDetailsSheet: ViewModifier {
             ServiceDetailsScreen(
                 service: selected.service,
                 trip: app.network.trip(of: selected.service, from: selected.stop.code, heading: selected.heading),
+                now: app.now,
                 openStop: openStop
             )
         }

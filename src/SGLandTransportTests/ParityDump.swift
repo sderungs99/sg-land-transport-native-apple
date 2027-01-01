@@ -56,7 +56,7 @@ struct ParityDump {
             let info = trip?.service.map {
                 [$0.operatorCode, $0.category, $0.frequency.morningPeak, $0.frequency.daytime, $0.frequency.eveningPeak, $0.frequency.night]
             }
-            let previous = trip.map { $0.previousStops == 0 ? [] : ["\($0.previousStops) previous stops"] } ?? []
+            let previous = trip.map { $0.previousStops.isEmpty ? [] : ["\($0.previousStops.count) previous stops"] } ?? []
             return (detail.joined(separator: "/"), ["info": info ?? [], "route": previous + (trip?.stops.map(\.code) ?? [])] as [String: Any])
         })
 
