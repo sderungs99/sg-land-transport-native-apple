@@ -1,6 +1,6 @@
 # Service details
 
-A sheet with a bus's operator, category and frequency, and its route as a line from the stop the user came from.
+A bus's operator, category and frequency, and its route as a line from the stop the user came from. It is a sheet, except under `Favorite Buses` on a wide display, where it is next to the list.
 
 ## Sub-features
 
@@ -27,6 +27,8 @@ Preconditions: the baseline. Bus 7 is running.
 - **Go on.** Tap `Opp Bugis Stn Exit C, 01112 | Victoria St, Train station`. The sheet closes, and the header reads `Opp Bugis Stn Exit C` and `01112 | Victoria St` with that stop's buses.
 - **Close.** Go back, open the details again and tap `Close`. The same stop is on screen. Its times can be newer, because they refresh at once.
 - **Open from a favorite.** Add bus 7 as in [favorites.md](favorites.md), tap `Favorite Buses`, then tap the row `Bus 7, to`. The same sheet appears. Tap `Opp Bugis Stn Exit C, 01112 | Victoria St, Train station`. The stop opens inside the `Favorite Buses` tab, and going back leads to the favorites. Remove the favorite afterwards.
+- **Open from a favorite on a wide display.** The details are next to the list, without `Close`, and the row is highlighted. Tap `Opp Bugis Stn Exit C, 01112 | Victoria St, Train station`. Its buses take the place of the details.
+- **Fold.** On iPhone Duo, close the device while details are next to the favorites. They are now a sheet. Open the device. They are next to the favorites again.
 - **Proof.** Shots of the sheet and of the stop that it leads to.
 
 ## Gotchas

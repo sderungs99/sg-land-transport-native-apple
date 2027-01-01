@@ -16,6 +16,16 @@ The maintained source for checking what users can see and do. Read this first, t
 - Bus services, times and loads depend on the time of day. If bus 7 is not running, use another service of the stop and say so.
 - Stop names and codes come from the bundled `Network.sqlite`. A new snapshot can change them.
 
+## Wide displays
+
+The recipes describe an iPhone in portrait. An iPad and the inner display of iPhone Duo have room for two columns:
+
+- The list stays on the left, and what was opened from it is on the right. There is nothing to go back to, and the open row is highlighted.
+- `Nearby Stops` opens the nearest stop by itself, once. In recorded mode that stop makes the first request, so it takes the failure of `--failures 1`. Add `--at 1.296848,103.852536` to make `Hotel Grand Pacific` the nearest, or `--at 0,0` to have none.
+- `Favorite Buses` and `Search` show `No Bus Selected` and `No Bus Stop Selected` on the right until something is opened.
+- `tap` with `marker` can refuse a row on the left, because the list on the right reaches below it. Tap the center of its frame.
+- Folding and unfolding iPhone Duo keeps the tab, the stop, the stops opened from a route and the search text. Check this after every change of navigation, in both directions.
+
 ## Reporting
 
 - Name the sub-feature, the entry point and the mode (live or recorded) with every proof.

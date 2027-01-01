@@ -13,6 +13,7 @@ Finds bus stops by name, road or code while the user types, without a network co
 
 - iPhone: tap the round `Search` button next to the tab bar. The keyboard opens. `Close` returns to the tab before it.
 - iPad: tap `Search` in the tab bar, then the search field.
+- iPhone Duo: as on iPhone, in every pose.
 
 ## Driving it with the simulator tool
 
@@ -22,6 +23,7 @@ Preconditions: the baseline.
 - **Focus.** On iPhone the field has the focus and the keyboard is open. On iPad no keyboard opens, so `inspect` with `match_key: "role"` and `marker: "TextField"`, then tap the center of its frame. The keyboard appears.
 - **Name.** `text` with `grand pac`. The only result is `Hotel Grand Pacific, 01012 | Victoria St`, with `Grand Pac` highlighted in the screenshot.
 - **Open.** Tap that result. The header reads `Hotel Grand Pacific` and buses appear.
+- **Open on a wide display.** The results stay on the left, the buses appear on the right and the keyboard closes.
 - **Code.** Go back, tap the field, then `press_key` `select_all` and `text` with `01012`, which replaces the old text. The same stop appears.
 - **Road.** Replace the text with `victoria st`. Stops with `Victoria St` in the second line appear.
 - **None.** Replace the text with `%`. `No Results for “%”` appears. It is not a wildcard.

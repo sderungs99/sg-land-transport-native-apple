@@ -39,6 +39,8 @@ Preconditions: the baseline, with `favorites` missing or empty in `verify stored
 ## Gotchas
 
 - Do not read the app's `.plist` file. After quick changes it is up to 10 s old. `verify stored` asks the service that the app writes to, and is current.
+- On a wide display, the offline recipe needs `--at 0,0`. Otherwise the nearest stop takes the failure.
+- The list refreshes every 20 s while a bus's details are next to it, and pauses while their sheet covers it.
 - A filled heart alone is no proof. The relaunch is.
 - A favorite is a bus **at one stop**. Bus 7 at the next stop still has an empty heart.
 - Live and recorded launches store separately. A favorite from one is missing in the other.
