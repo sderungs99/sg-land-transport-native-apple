@@ -1,0 +1,11 @@
+SG Land Transport has been rebuilt from the ground up for iPhone and iPad.
+
+• See how full each bus is at a glance, with a new three-bar meter
+• See the route as a line, and tap to list the stops before yours
+• See how often a bus runs right now
+• Start straight away: stops and routes now come with the app
+• Find services that were missing before, such as 990 to 993
+• Keep the last arrival times on screen when your connection drops
+• Analytics are gone. The app no longer collects usage data
+
+Your favourite buses move over automatically. This version needs iOS 26 or later.
