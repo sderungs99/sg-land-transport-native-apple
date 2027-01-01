@@ -21,7 +21,7 @@ struct AboutScreen: View {
                     AboutLink(title: "Website", address: "sglandtransport.app", url: "https://sglandtransport.app")
                     AboutLink(title: "Twitter", address: "@sgltapp", url: "https://twitter.com/sgltapp")
                     AboutLink(title: "Facebook", address: "sglandtransportapp", url: "https://www.facebook.com/sglandtransportapp")
-                    AboutLink(title: "GitHub", address: "bytecrumbs/sglandtransport", url: "https://github.com/bytecrumbs/sglandtransport")
+                    AboutLink(title: "GitHub", address: "sderungs99/sg-land-transport-native-apple", url: "https://github.com/sderungs99/sg-land-transport-native-apple")
                 } header: {
                     Text("Official Links").foregroundStyle(.detail)
                 }
