@@ -1,0 +1,39 @@
+See when your next 3 buses arrive and how full they are. No ads, no account, no tracking.
+
+Open SG Land Transport and the bus stops around you are already listed, nearest first. Tap a stop to see every bus that serves it. Arrival times refresh every 20 seconds while you wait.
+
+KNOW WHEN TO LEAVE
+• The next 3 arrivals for each bus
+• Bus stops within 500 m, with the distance to each
+• Buses that are not running are marked, so you don't wait for nothing
+
+KNOW IF YOU'LL GET A SEAT
+• A simple meter shows seats available, standing available or limited standing
+• You see it for each of the next 3 buses, so you can decide to wait for an emptier one
+
+YOUR DAILY BUSES IN ONE PLACE
+• Tap the heart to save a bus at the stop where you take it
+• All your favorites show live times on one screen, with the nearest stop first
+
+FOLLOW THE WHOLE ROUTE
+• See every stop from yours to the end of the line, and the stops before yours
+• Tap any stop on the route to see its arrivals
+• Check how often the bus runs in the morning, daytime, evening and night
+
+FIND ANY STOP
+• Search by name, road or 5-digit bus stop code
+• Stops and routes are stored in the app, so search works without a connection
+
+MADE FOR IPHONE AND IPAD
+• Dark Mode, larger text and VoiceOver are supported
+• An animated Singapore skyline sits behind the title
+
+FREE AND PRIVATE
+• No ads, no in-app purchases and no subscription
+• No sign-up and no analytics
+• Your location is used only to find stops near you
+• The source code is public on GitHub
+
+Covers public buses run by SBS Transit, SMRT Buses, Tower Transit and Go-Ahead Singapore.
+
+Arrival times and bus loads are estimates from LTA DataMall, and live times need an internet connection. SG Land Transport is an independent app. It is not affiliated with or endorsed by the Land Transport Authority.

@@ -1,0 +1,12 @@
+The app needs no account or login.
+
+It shows live arrivals for public buses in Singapore. Outside Singapore, the Nearby Stops tab says that no stop is nearby. To review the app from anywhere:
+
+1. Tap the Search button next to the tab bar.
+2. Enter 01012 and tap Hotel Grand Pacific.
+3. Tap a bus to see its route, or tap a heart to save the bus.
+4. Open the Favorite Buses tab to see the saved bus.
+
+Most buses stop running between about midnight and 05:30 Singapore time (UTC+8). During those hours, buses show as Not In Operation.
+
+Location is used only while the app is open, to list bus stops within 500 m. Bus data comes from LTA DataMall, the open data service of Singapore's Land Transport Authority.
