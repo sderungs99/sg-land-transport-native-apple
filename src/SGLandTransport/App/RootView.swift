@@ -28,6 +28,7 @@ struct RootView: View {
                 SearchScreen()
             }
         }
+        .tabViewSearchActivation(.searchTabSelection)
         .onChange(of: section) {
             // Search is a detour, as it was in the Flutter app. The next launch opens the section before it.
             if section != .search { app.defaults.set(section.rawValue, forKey: Section.key) }
