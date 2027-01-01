@@ -5,7 +5,7 @@ A stop's screen lists its bus services with the next three arrivals and how full
 ## Sub-features
 
 - `arrivals-times` shows up to three times per service: `Arr`, minutes or `n/a`.
-- `arrivals-load` shows the load as a three-bar meter, a color and a spoken label, with a legend.
+- `arrivals-load` shows the load as a three-bar meter, a color and a spoken label, with a legend: one green bar for `Seats available`, two orange for `Standing available`, three red for `Limited standing`.
 - `arrivals-refresh` updates every 20 s and on pull.
 - `arrivals-not-running` marks services without buses as `Not In Operation`.
 - `arrivals-offline` explains a failure and offers `Retry`.
@@ -36,4 +36,6 @@ Preconditions: the baseline.
 - In recorded mode the clock stands still, so times never change.
 - Recorded mode has buses for 01012 and 14381 only. Every other stop shows all its services as `Not In Operation`.
 - Refreshing pauses while a bus's details are open.
-- The back button reads `Back` during the transition and has the name of the previous screen afterwards.
+- The label of the back button is either the name of the previous screen or `Back`, and can stay `Back`. Tap it by position, at (68, 150).
+- `inspect` gives the spoken text, the screen a shorter one: `Arriving` is `Arr`, `5 minutes` is `5 min`, `No estimate` is `n/a`.
+- When a refresh fails after times have loaded, the rows stay under a notice with `Showing times from` and `Retry`. No recipe reaches it: `--failures` only fails the first requests. Report it as not covered.

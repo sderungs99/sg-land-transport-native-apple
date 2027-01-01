@@ -6,7 +6,7 @@ The maintained source for checking what users can see and do. Read this first, t
 
 - `verify up` has run and `verify doctor` passes.
 - The position is Bras Basah (1.29685, 103.853), and the app is on `Nearby Stops`.
-- `verify stored` shows no `favorites`. If it does, remove them in the app.
+- `verify stored` shows no `favorites`, or an empty list, which is what stays after the last one is removed. If a bus is listed, remove it in the app.
 - Recorded recipes start with their own `verify launch --recorded ...`. Go back with `verify launch`.
 
 ## Conventions
@@ -33,4 +33,4 @@ An H1 and one paragraph, then `Sub-features`, `How to get to it (user POV)`, `Dr
 - [Service details](service-details.md): facts and route of a bus, and going on to another stop.
 - [Search](search.md): find a stop by name, road or code.
 
-Not mapped yet: the `More` menu (About, Share), the remembered tab, landscape. `docs/parity-checklist.md` lists every behavior and its automated test.
+The remembered tab is covered by `Keep` in Favorites and the last gotcha in Search. Not mapped yet: the `More` menu (About, Share), landscape. `docs/parity-checklist.md` lists every behavior and its automated test.
