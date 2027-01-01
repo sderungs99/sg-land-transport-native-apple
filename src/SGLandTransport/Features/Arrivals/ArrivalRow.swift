@@ -54,35 +54,54 @@ private struct ArrivalSummary: View {
 private struct BusTimes: View {
     let buses: [ServiceArrivals.Bus?]
     let now: Date
+    /// What is on screen. It follows `buses` and `now`, so that times and ids change together in one animation.
+    @State private var queue: BusQueue
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(buses: [ServiceArrivals.Bus?], now: Date) {
+        self.buses = buses
+        self.now = now
+        queue = BusQueue(buses, now: now)
+    }
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
         layout {
-            ForEach(buses.indices, id: \.self) { index in
+            // With Reduce Motion, each place keeps its view. The times then fade where they are and none slides forward.
+            ForEach(queue.slots.enumerated(), id: reduceMotion ? \.offset : \.element.id) { index, slot in
                 if index > 0 { Divider() }
-                BusTime(bus: buses[index], now: now)
+                BusTime(bus: slot.bus, now: queue.now)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .geometryGroup() // Keeps rolling digits beside their "min" while the time slides.
+                    // A bus that has left is gone before the next one slides into its place.
+                    .transition(.asymmetric(insertion: .opacity, removal: .opacity.animation(.easeOut(duration: 0.1))))
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+        .onChange(of: buses) { updateQueue() }
+        .onChange(of: now) { updateQueue() }
+    }
+
+    private func updateQueue() {
+        withAnimation { queue.update(to: buses, now: now) }
     }
 }
 
 private struct BusTime: View {
     let bus: ServiceArrivals.Bus?
     let now: Date
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if let bus {
             let countdown = Countdown(to: bus.arrival, from: now)
             VStack(alignment: .leading, spacing: 6) {
-                switch countdown {
-                case .arriving: Text("Arr")
-                case .minutes(let minutes): Text("\(minutes) min").monospacedDigit()
-                }
+                countdown.written
+                    .monospacedDigit()
+                    .contentTransition(reduceMotion ? .opacity : .numericText(countsDown: true))
                 if let load = bus.load { LoadMeter(load: load) }
             }
             .accessibilityElement()
@@ -94,6 +113,13 @@ private struct BusTime: View {
 }
 
 private extension Countdown {
+    var written: Text {
+        switch self {
+        case .arriving: Text("Arr")
+        case .minutes(let minutes): Text("\(minutes) min")
+        }
+    }
+
     var spoken: Text {
         switch self {
         case .arriving: Text("Arriving")
@@ -105,18 +131,26 @@ private extension Countdown {
 struct FavoriteButton: View {
     let favorite: FavoriteService
     @Environment(Favorites.self) private var favorites
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// How often this button has added the favorite. A removal, or a change on another screen, gives no bounce and no haptic.
+    @State private var additions = 0
 
     var body: some View {
         let isFavorite = favorites.services.contains(favorite)
         Button {
-            favorites.toggle(favorite)
+            withAnimation { favorites.toggle(favorite) }
+            if !isFavorite { additions += 1 }
         } label: {
             Image(systemName: isFavorite ? "heart.fill" : "heart")
+                .contentTransition(.symbolEffect(.replace))
+                .symbolEffectsRemoved(reduceMotion)
+                .symbolEffect(.bounce, value: additions)
                 .imageScale(.large)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(.rect)
         }
         .buttonStyle(.borderless)
+        .sensoryFeedback(.impact(weight: .light), trigger: additions)
         .accessibilityLabel(isFavorite ? "Remove bus \(favorite.service) from favorites" : "Add bus \(favorite.service) to favorites")
     }
 }

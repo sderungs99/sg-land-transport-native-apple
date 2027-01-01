@@ -9,20 +9,23 @@ struct ArrivalsScreen: View {
     @State private var selection: ServiceSelection?
 
     var body: some View {
-        LiveList(data: arrivals, refresh: refresh) { services in
-            if services.isEmpty {
-                ContentUnavailableView("No Services", systemImage: "bus", description: Text("No bus services call at this stop."))
-                    .asListMessage()
-            } else {
-                Section {
-                    ForEach(services) { service in
-                        ArrivalRow(stop: stop, arrivals: service, now: arrivals.checkedAt) { selection = $0 }
+        List {
+            LiveRows(data: arrivals, refresh: refresh) { services in
+                if services.isEmpty {
+                    ContentUnavailableView("No Services", systemImage: "bus", description: Text("No bus services call at this stop."))
+                        .asListMessage()
+                } else {
+                    Section {
+                        ForEach(services) { service in
+                            ArrivalRow(stop: stop, arrivals: service, now: arrivals.checkedAt) { selection = $0 }
+                        }
+                    } footer: {
+                        LoadLegend()
                     }
-                } footer: {
-                    LoadLegend()
                 }
             }
         }
+        .refreshable { await refresh() }
         .navigationTitle(stop.name)
         .navigationSubtitle("\(stop.code) | \(stop.road)")
         .navigationBarTitleDisplayMode(.inline)
