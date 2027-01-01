@@ -23,31 +23,35 @@ struct FavoritesScreen: View {
         }
     }
 
-    @ViewBuilder private var content: some View {
-        if favorites.services.isEmpty {
-            List {
+    /// One list with or without favorites. A second one would restart the skyline when the last favorite is removed.
+    private var content: some View {
+        List {
+            if favorites.services.isEmpty {
                 ContentUnavailableView(
                     "No Favorites", systemImage: "heart",
                     description: Text("Tap the favorites icon on any bus arrival to add a bus to your favorites")
                 )
                 .asListMessage()
-            }
-        } else {
-            LiveList(data: arrivals, refresh: refresh) { board in
-                ForEach(FavoriteGroup.groups(of: favorites.services, board: board, from: location.position, in: app.network)) { group in
-                    Section {
-                        ForEach(group.services) { service in
-                            ArrivalRow(stop: group.stop, arrivals: service, now: arrivals.checkedAt) { selection = $0 }
+            } else {
+                LiveRows(data: arrivals, refresh: refresh) { board in
+                    ForEach(FavoriteGroup.groups(of: favorites.services, board: board, from: location.position, in: app.network)) { group in
+                        Section {
+                            ForEach(group.services) { service in
+                                ArrivalRow(stop: group.stop, arrivals: service, now: arrivals.checkedAt) { selection = $0 }
+                            }
+                        } header: {
+                            BusStopRow(stop: group.stop, metres: group.metres).foregroundStyle(.primary)
                         }
-                    } header: {
-                        BusStopRow(stop: group.stop, metres: group.metres).foregroundStyle(.primary)
                     }
                 }
             }
         }
+        .refreshable { await refresh() }
     }
 
     private func refresh() async {
+        // Pulling the empty list would store an empty board. The next favorite then shows a blank list instead of the loading state.
+        guard !favorites.services.isEmpty else { return }
         await arrivals.refresh(now: app.now) { try await app.arrivals(of: favorites.services) }
     }
 }
