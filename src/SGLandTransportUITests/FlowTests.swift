@@ -150,6 +150,16 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
     }
 
+    func testSearchOpensKeyboardAndReturns() throws {
+        let app = try TestApp()
+        app.tapButton("Favorite Buses")
+        XCTAssertTrue(app.shows("No Favorites"))
+        app.tapButton("Search")
+        XCTAssertTrue(app.ui.keyboards.firstMatch.waitForExistence(timeout: 5), "No tap on the field is needed")
+        app.tapButton("Close")
+        XCTAssertTrue(app.shows("No Favorites"), "Closing search returns to the tab before it")
+    }
+
     func testSearchNoResults() throws {
         let app = try TestApp()
         app.tapButton("Search")
