@@ -18,7 +18,7 @@ struct FrequencySection: View {
                         if period != .morningPeak { Divider() }
                         PeriodFrequency(period: period, minutes: frequency.minutes(in: period), isCurrent: period == current)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8) // For the hours on narrow iPhones.
+                            .minimumScaleFactor(0.7) // For the hours on narrow iPhones and next to the favorites.
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }

@@ -19,13 +19,13 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $section) {
             Tab("Nearby Stops", systemImage: "location", value: .nearby) {
-                NearbyScreen()
+                NearbyScreen().environment(\.isTabSelected, section == .nearby)
             }
             Tab("Favorite Buses", systemImage: "heart", value: .favorites) {
-                FavoritesScreen()
+                FavoritesScreen().environment(\.isTabSelected, section == .favorites)
             }
             Tab(value: .search, role: .search) {
-                SearchScreen()
+                SearchScreen().environment(\.isTabSelected, section == .search)
             }
         }
         .tabViewSearchActivation(.searchTabSelection)

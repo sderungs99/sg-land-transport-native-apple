@@ -32,7 +32,8 @@ struct UITestScenario: Codable {
         }
         let failures = FailureCount(failures)
         let client = DataMallClient(apiKey: "test") { [arrivals, isStuck] request in
-            if isStuck { try await Task.sleep(for: .seconds(3600)) }
+            // Even the fastest answer takes a moment, in which the request can be cancelled.
+            try await Task.sleep(for: isStuck ? .seconds(3600) : .milliseconds(100))
             if await failures.next() { throw URLError(.notConnectedToInternet) }
             let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)!.queryItems ?? []
             let stop = query.first { $0.name == "BusStopCode" }?.value ?? ""

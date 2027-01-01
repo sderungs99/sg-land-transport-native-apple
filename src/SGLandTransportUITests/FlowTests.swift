@@ -4,12 +4,85 @@ import XCTest
 // test launched it too.
 @MainActor
 final class FlowTests: XCTestCase {
+    /// On a wide display, the nearest stop opens by itself and makes the first request.
+    private static let hotelGrandPacific = [1.296848, 103.852536]
+
     func testNearbyToArrivals() throws {
         let app = try TestApp()
         XCTAssertTrue(app.shows("Hotel Grand Pacific, 01012 | Victoria St, 52 m"))
         app.openHotelGrandPacific()
         XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
         XCTAssertTrue(app.shows("01012 | Victoria St"))
+    }
+
+    func testOnlyWideDisplayOpensNearestStop() throws {
+        let app = try TestApp()
+        XCTAssertTrue(app.shows("Hotel Grand Pacific, 01012"))
+        XCTAssertEqual(app.ui.navigationBars["Bras Basah Cplx"].waitForExistence(timeout: 3), app.isWide)
+    }
+
+    func testListStaysNextToArrivals() throws {
+        let app = try TestApp()
+        app.openHotelGrandPacific()
+        XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
+        XCTAssertEqual(app.element("Opp Natl Lib, 01029").isHittable, app.isWide)
+    }
+
+    func testEveryOpenedStopLoads() throws {
+        let app = try TestApp()
+        app.tapButton("Bras Basah Cplx")
+        XCTAssertTrue(app.shows("Not In Operation"))
+        for visit in 1...2 {
+            if !app.isWide { app.ui.buttons["BackButton"].tap() }
+            app.openHotelGrandPacific()
+            XCTAssertTrue(app.shows("Bus 7, to Bedok Int"), "Visit \(visit)")
+        }
+    }
+
+    func testChoosingAnotherStopClosesRoute() throws {
+        let app = try TestApp()
+        try XCTSkipUnless(app.isWide, "The list is covered")
+        app.openHotelGrandPacific()
+        app.tapButton("Bus 7, to Bedok Int")
+        app.tapButton("Opp Bugis Stn")
+        XCTAssertTrue(app.ui.navigationBars["Opp Bugis Stn Exit C"].waitForExistence(timeout: 5))
+        app.tapButton("Opp Natl Lib, 01029")
+        XCTAssertTrue(app.ui.navigationBars["Opp Natl Lib"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.ui.buttons["BackButton"].exists, "The stop of the route is closed")
+        XCTAssertFalse(app.element("Bus 7, to Bedok Int").exists, "No times of the stop before")
+    }
+
+    func testStopStaysOpenAfterGoingBackFromRoute() throws {
+        let app = try TestApp()
+        app.openHotelGrandPacific()
+        app.tapButton("Bus 7, to Bedok Int")
+        app.tapButton("Opp Bugis Stn")
+        XCTAssertTrue(app.ui.navigationBars["Opp Bugis Stn Exit C"].waitForExistence(timeout: 5))
+        app.ui.buttons["BackButton"].tap()
+        XCTAssertTrue(app.ui.navigationBars["Hotel Grand Pacific"].waitForExistence(timeout: 5))
+        app.tapButton("Favorite Buses")
+        XCTAssertTrue(app.shows("No Favorites"))
+        app.tapButton("Nearby Stops")
+        XCTAssertTrue(app.ui.navigationBars["Hotel Grand Pacific"].waitForExistence(timeout: 5))
+    }
+
+    func testBoardStaysNextToDetails() throws {
+        var scenario = TestApp.Scenario()
+        scenario.stored = ["flutter.favouriteServiceNoKey": ["01012~7", "14381~123"]]
+        let app = try TestApp(scenario)
+        app.tapButton("Favorite Buses")
+        app.tapButton("Bus 7, to Bedok Int")
+        XCTAssertTrue(app.ui.navigationBars["Bus 7 Details"].waitForExistence(timeout: 5))
+        let other = app.element("Bus 123, to Bt Merah Int")
+        XCTAssertEqual(other.isHittable, app.isWide)
+        XCTAssertNotEqual(app.ui.buttons["Close"].exists, app.isWide, "Only a sheet has to be closed")
+
+        app.tapButton("Opp Bugis Stn")
+        XCTAssertTrue(app.ui.navigationBars["Opp Bugis Stn Exit C"].waitForExistence(timeout: 5))
+        XCTAssertEqual(other.isHittable, app.isWide)
+        if !app.isWide { app.ui.buttons["BackButton"].tap() }
+        app.tapButton("Bus 123, to Bt Merah Int")
+        XCTAssertTrue(app.ui.navigationBars["Bus 123 Details"].waitForExistence(timeout: 5))
     }
 
     func testNotInOperation() throws {
@@ -76,6 +149,7 @@ final class FlowTests: XCTestCase {
     func testOfflineRetry() throws {
         var scenario = TestApp.Scenario()
         scenario.failures = 1
+        scenario.position = Self.hotelGrandPacific
         let app = try TestApp(scenario)
         app.openHotelGrandPacific()
         XCTAssertTrue(app.shows("No Internet connectivity"))
@@ -86,6 +160,7 @@ final class FlowTests: XCTestCase {
     func testFavouritesOfflineRetry() throws {
         var scenario = TestApp.Scenario()
         scenario.failures = 1
+        scenario.position = [0, 0]
         scenario.stored = ["flutter.favouriteServiceNoKey": ["01012~7"]]
         let app = try TestApp(scenario)
         app.tapButton("Favorite Buses")
@@ -116,12 +191,13 @@ final class FlowTests: XCTestCase {
         // The first request fails. Pulling succeeds well before the next automatic one after 20 s.
         var scenario = TestApp.Scenario()
         scenario.failures = 1
+        scenario.position = Self.hotelGrandPacific
         let app = try TestApp(scenario)
         app.openHotelGrandPacific()
         XCTAssertTrue(app.shows("No Internet connectivity"))
-        let list = app.ui.collectionViews.firstMatch
-        list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
-            .press(forDuration: 0.05, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)))
+        let list = app.ui.collectionViews.containing(.button, identifier: "Retry").firstMatch
+        list.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.25))
+            .press(forDuration: 0.05, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.85)))
         XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
     }
 
@@ -164,6 +240,19 @@ final class FlowTests: XCTestCase {
         field.typeText("grand pac")
         app.openHotelGrandPacific()
         XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
+    }
+
+    func testResultsStayNextToArrivals() throws {
+        let app = try TestApp()
+        app.tapButton("Search")
+        let field = app.ui.searchFields["Search for bus stops"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("grand")
+        app.openHotelGrandPacific()
+        XCTAssertTrue(app.shows("Bus 7, to Bedok Int"))
+        XCTAssertEqual(app.element("Grand Pk City Hall").isHittable, app.isWide)
+        XCTAssertTrue(app.ui.keyboards.firstMatch.waitForNonExistence(timeout: 5), "It would cover the arrivals")
     }
 
     func testSearchOpensKeyboardAndReturns() throws {

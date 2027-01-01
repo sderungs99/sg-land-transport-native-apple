@@ -22,6 +22,7 @@ $V up
 This creates a simulator named `SGLT Verify <run> <time>`, builds Debug, installs, allows location, sets the position to Bras Basah and launches the app on live data. It takes about a minute, so give the command a timeout of 5 minutes. It prints the simulator's UDID and the evidence folder.
 
 - iPad: `$V up --device "iPad Pro 11-inch (M5)"`. It uses the newest installed iOS that supports the device.
+- iPhone Duo: `$V up --device "iPhone Duo"`. See [iPhone Duo](#iphone-duo) for what is different.
 - A second run next to the first: prefix every command with `VERIFY_RUN=<name>`. The default run is `main`. `up` refuses to touch a run that is already up. If you did not start that run, use another name.
 - After a code change: `$V rebuild`. It keeps the stored favorites and the launch mode.
 
@@ -71,6 +72,14 @@ Rules that come from this app:
 - Send a `screenshot` in the same message after each tap. In auto mode, the permission check rejects a tap when there is no current screenshot. Several taps can go in one message if each is followed by its own `screenshot`.
 
 [features/README.md](features/README.md) lists the features and the recipe for each.
+
+### iPhone Duo
+
+- `set_posture` with `closed`, `half_open` or `open` moves the hinge, and `rotate` turns the device. Wait 5 s after each before you take a screenshot. Put the posture and the rotation back when you are done.
+- The closed device shows the iPhone layout, also in landscape. Half open and open show the wide one, see [features/README.md](features/README.md#wide-displays).
+- `read_screen` does not work. Use `inspect` after each tap.
+- Every pose has its own tap space, so take a new screenshot after each move.
+- `shot` needs `--display 1` for the outer display or `--display 3` for the inner one. The picture of the inner display can be turned by 90 degrees.
 
 ### Without the simulator tool
 

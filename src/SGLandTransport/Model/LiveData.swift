@@ -48,6 +48,11 @@ func poll(every interval: Duration = arrivalRefreshInterval, clock: some Clock<D
     }
 }
 
+extension EnvironmentValues {
+    /// SwiftUI starts the tasks of a hidden tab again when its split view collapses or expands, so they need to know.
+    @Entry var isTabSelected = true
+}
+
 extension View {
     /// Runs the action while the view is visible, the app is in the foreground and `isPaused` is false.
     func whileVisible(isPaused: Bool = false, _ action: @escaping () async -> Void) -> some View {
@@ -57,11 +62,12 @@ extension View {
 
 private struct WhileVisible: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isTabSelected) private var isTabSelected
     let isPaused: Bool
     let action: () async -> Void
 
     func body(content: Content) -> some View {
-        let isRunning = scenePhase != .background && !isPaused
+        let isRunning = scenePhase != .background && isTabSelected && !isPaused
         content.task(id: isRunning) {
             if isRunning { await action() }
         }

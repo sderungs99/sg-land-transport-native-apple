@@ -3,37 +3,33 @@ import SwiftUI
 struct NearbyScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(UserLocation.self) private var location
-    @State private var path: [BusStop] = []
+    @State private var opened = OpenedDetail()
 
     var body: some View {
-        NavigationStack(path: $path) {
-            content
-                .cityHeader()
-                .navigationTitle("Nearby Stops")
-                .toolbar { AboutMenu() }
-                .navigationDestination(for: BusStop.self) { stop in
-                    ArrivalsScreen(stop: stop) { path.append($0) }
+        let stops = location.position.map { app.network.stops(of: $0) } ?? []
+        DetailSplitView(opened: $opened, suggestion: stops.first?.stop) {
+            SelectionList(selection: $opened.stop) {
+                switch location.state {
+                case .searching:
+                    ProgressView("Looking for nearby bus stops...").asListMessage()
+                case .notFound:
+                    ContentUnavailableView(
+                        "Can't Find Your Location", systemImage: "location.magnifyingglass",
+                        description: Text("Nearby bus stops appear as soon as your location is known.")
+                    )
+                    .asListMessage()
+                case .unavailable:
+                    LocationUnavailableView().asListMessage()
+                case .at:
+                    NearbyStops(stops: stops)
                 }
-                .whileVisible { await location.follow() }
-        }
-    }
-
-    private var content: some View {
-        List {
-            switch location.state {
-            case .searching:
-                ProgressView("Looking for nearby bus stops...").asListMessage()
-            case .notFound:
-                ContentUnavailableView(
-                    "Can't Find Your Location", systemImage: "location.magnifyingglass",
-                    description: Text("Nearby bus stops appear as soon as your location is known.")
-                )
-                .asListMessage()
-            case .unavailable:
-                LocationUnavailableView().asListMessage()
-            case .at(let position):
-                NearbyStops(stops: app.network.stops(of: position))
             }
+            .cityHeader()
+            .navigationTitle("Nearby Stops")
+            .toolbar { AboutMenu() }
+            .whileVisible { await location.follow() }
+        } placeholder: {
+            ContentUnavailableView("No Bus Stop Selected", systemImage: "bus")
         }
     }
 }

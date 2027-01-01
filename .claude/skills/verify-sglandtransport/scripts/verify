@@ -209,7 +209,7 @@ def shot(options):
     value["shots"] += 1
     save(value)
     base = pathlib.Path(value["evidence"]) / f"{value['shots']:02}-{options.name}"
-    simctl("io", value["udid"], "screenshot", f"{base}.png")
+    simctl("io", value["udid"], "screenshot", *([f"--display={options.display}"] if options.display else []), f"{base}.png")
     lines = [f"launch: {' '.join(value['launch']) or 'live'}", f"proves: {options.proves}",
              "stored: " + json.dumps(stored_values(value), default=str), ""]
     if options.tree:
@@ -244,6 +244,7 @@ command = commands.add_parser("shot", help="save a screenshot and the stored val
 command.add_argument("name")
 command.add_argument("--proves", required=True)
 command.add_argument("--tree", action="store_true", help="add standard input, such as lines from 'inspect'")
+command.add_argument("--display", help="needed on iPhone Duo: 1 is the outer display, 3 the inner one")
 command.set_defaults(action=shot)
 commands.add_parser("down", help="delete the simulator and the build, keep the evidence").set_defaults(action=down)
 options, rest = parser.parse_known_args()

@@ -62,7 +62,7 @@ Follow the steps in the app's code:
 
 ## Coverage
 
-Sync commit: `37132161250319db22391595d2b258f9ba85ed00`
+Sync commit: `3743307db807726733d1e7d899d98a77f4932e17`
 
 The check lists the covered files that changed since this commit.
 

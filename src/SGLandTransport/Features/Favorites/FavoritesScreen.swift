@@ -4,28 +4,25 @@ struct FavoritesScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Favorites.self) private var favorites
     @Environment(UserLocation.self) private var location
-    @State private var path: [BusStop] = []
+    @State private var opened = OpenedDetail()
     @State private var arrivals = LiveData<[String: [ServiceArrivals]]>()
-    @State private var selection: ServiceSelection?
 
     var body: some View {
-        NavigationStack(path: $path) {
+        DetailSplitView(opened: $opened) {
             content
                 .cityHeader()
                 .navigationTitle("Favorite Buses")
                 .toolbar { AboutMenu() }
-                .navigationDestination(for: BusStop.self) { stop in
-                    ArrivalsScreen(stop: stop) { path.append($0) }
-                }
-                .serviceDetails($selection) { path.append($0) }
-                .whileVisible(isPaused: selection != nil) { await location.follow() }
-                .whileVisible(isPaused: favorites.services.isEmpty || selection != nil) { await poll { await refresh() } }
+                .whileVisible(isPaused: opened.sheet != nil) { await location.follow() }
+                .whileVisible(isPaused: favorites.services.isEmpty || opened.sheet != nil) { await poll { await refresh() } }
+        } placeholder: {
+            ContentUnavailableView("No Bus Selected", systemImage: "bus")
         }
     }
 
     /// One list with or without favorites. A second one would restart the skyline when the last favorite is removed.
     private var content: some View {
-        List {
+        SelectionList(selection: $opened.column) {
             if favorites.services.isEmpty {
                 ContentUnavailableView(
                     "No Favorites", systemImage: "heart",
@@ -37,10 +34,17 @@ struct FavoritesScreen: View {
                     ForEach(FavoriteGroup.groups(of: favorites.services, board: board, from: location.position, in: app.network)) { group in
                         Section {
                             ForEach(group.services) { service in
-                                ArrivalRow(stop: group.stop, arrivals: service, now: arrivals.checkedAt) { selection = $0 }
+                                let row = ArrivalRow(stop: group.stop, arrivals: service, now: arrivals.checkedAt) { opened.root = .bus($0) }
+                                if let heading = service.heading {
+                                    row
+                                        .tag(ServiceSelection(service: service.service, stop: group.stop, heading: heading))
+                                        .selectionDisabled(opened.isCompact)
+                                } else {
+                                    row.selectionDisabled()
+                                }
                             }
                         } header: {
-                            BusStopRow(stop: group.stop, metres: group.metres).foregroundStyle(.primary)
+                            BusStopRow(stop: group.stop, metres: group.metres)
                         }
                     }
                 }

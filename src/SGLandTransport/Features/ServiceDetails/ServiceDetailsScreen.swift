@@ -2,37 +2,25 @@ import SwiftUI
 
 /// The service and the rest of its route, seen from one stop.
 struct ServiceDetailsScreen: View {
-    let service: String
-    let trip: Trip?
-    let now: () -> Date
+    let selection: ServiceSelection
     let openStop: (BusStop) -> Void
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var app
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let trip {
-                    List {
-                        ServiceSummary(number: service, trip: trip)
-                        if let frequency = trip.service?.frequency { FrequencySection(frequency: frequency, now: now) }
-                        RouteSection(trip: trip) { stop in
-                            dismiss()
-                            openStop(stop)
-                        }
-                    }
-                } else {
-                    ContentUnavailableView("No Route Information", systemImage: "bus", description: Text("LTA has not published a route for this service."))
+        Group {
+            if let trip = app.network.trip(of: selection.service, from: selection.stop.code, heading: selection.heading) {
+                List {
+                    ServiceSummary(number: selection.service, trip: trip)
+                    if let frequency = trip.service?.frequency { FrequencySection(frequency: frequency, now: app.now) }
+                    RouteSection(trip: trip, open: openStop)
                 }
-            }
-            .navigationTitle("Bus \(service) Details")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
-                }
+            } else {
+                ContentUnavailableView("No Route Information", systemImage: "bus", description: Text("LTA has not published a route for this service."))
             }
         }
+        .navigationTitle("Bus \(selection.service) Details")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
