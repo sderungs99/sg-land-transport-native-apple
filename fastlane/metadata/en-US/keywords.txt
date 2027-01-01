@@ -1,1 +1,1 @@
-stop,nearby,next,eta,route,live,schedule,commute,transit,crowd,seat,time,travel,visitor,tourist,city
+stop,nearby,next,eta,route,live,schedule,commute,transit,crowd,seat,load,time,public,interchange

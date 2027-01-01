@@ -1,1 +1,0 @@
-stop,nearby,next,eta,route,live,schedule,commute,transit,crowd,seat,load,time,public,interchange
