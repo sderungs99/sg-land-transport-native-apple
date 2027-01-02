@@ -146,12 +146,12 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(try TestApp(next).shows("No Favorites"))
     }
 
-    func testColumnsReachBehindTabBarInEveryTab() throws {
-        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only iPad has the tab bar above the columns")
+    func testColumnsStartAtSameHeightInEveryTab() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Search has a navigation bar only on iPad")
         var next = TestApp.Scenario()
         next.stored = nil
         let tabs = ["Nearby Stops", "Favorite Buses", "Search"]
-        // The tab that opens at launch was always right. The others were too low the first time they were shown.
+        // With the tabs at the top, every tab but the one that opens at launch was too low the first time it was shown.
         for (launch, scenario) in [("Nearby Stops", TestApp.Scenario()), ("Favorite Buses", next)] {
             let app = try TestApp(scenario)
             let bar = app.ui.navigationBars[launch]

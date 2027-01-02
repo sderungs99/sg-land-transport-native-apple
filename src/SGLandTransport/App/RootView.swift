@@ -10,6 +10,7 @@ struct RootView: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.horizontalSizeClass) private var width
     @State private var section: Section
 
     init(defaults: UserDefaults) {
@@ -19,16 +20,19 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $section) {
             Tab("Nearby Stops", systemImage: "location", value: .nearby) {
-                NearbyScreen().environment(\.isTabSelected, section == .nearby)
+                NearbyScreen().environment(\.isTabSelected, section == .nearby).environment(\.horizontalSizeClass, width)
             }
             Tab("Favorite Buses", systemImage: "heart", value: .favorites) {
-                FavoritesScreen().environment(\.isTabSelected, section == .favorites)
+                FavoritesScreen().environment(\.isTabSelected, section == .favorites).environment(\.horizontalSizeClass, width)
             }
             Tab(value: .search, role: .search) {
-                SearchScreen().environment(\.isTabSelected, section == .search)
+                SearchScreen().environment(\.isTabSelected, section == .search).environment(\.horizontalSizeClass, width)
             }
         }
         .tabViewSearchActivation(.searchTabSelection)
+        // Keeps the tabs at the bottom on iPad, as on iPhone. With tabs at the top, iOS leaves an empty strip behind them the first time
+        // that a tab with two columns is shown (seen on iOS 27.3). The screens get the real width back above.
+        .environment(\.horizontalSizeClass, .compact)
         .onChange(of: section) {
             // Search is a detour, as it was in the Flutter app. The next launch opens the section before it.
             if section != .search { app.defaults.set(section.rawValue, forKey: Section.key) }

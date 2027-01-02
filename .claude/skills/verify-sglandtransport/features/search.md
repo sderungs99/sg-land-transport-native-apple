@@ -12,7 +12,7 @@ Finds bus stops by name, road or code while the user types, without a network co
 ## How to get to it (user POV)
 
 - iPhone: tap the round `Search` button next to the tab bar. The keyboard opens. `Close` returns to the tab before it.
-- iPad: tap `Search` in the tab bar, then the search field.
+- iPad: tap the round `Search` button at the bottom right, then the search field.
 - iPhone Duo: as on iPhone, in every pose.
 
 ## Driving it with the simulator tool

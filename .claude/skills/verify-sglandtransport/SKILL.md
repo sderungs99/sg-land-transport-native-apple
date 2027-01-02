@@ -68,7 +68,7 @@ Rules that come from this app:
 
 - Labels of arrival rows contain the countdown and change every 20 s, such as `Bus 7, to Bedok Int, 5 minutes, Standing available, ...`. Find the row with `inspect` and `marker: "Bus 7, to"`, then tap the center of its frame.
 - Rows run on behind the tab bar. Before you tap by position, check that the point is above the `Tab Bar` group. If it is not, swipe up first.
-- Coordinates in the recipes are for the default iPhone 18 Pro. On iPad the tab bar is at the top, so take positions from `inspect`.
+- Coordinates in the recipes are for the default iPhone 18 Pro. On iPad the rows and tabs are elsewhere, so take positions from `inspect`.
 - Send a `screenshot` in the same message after each tap. In auto mode, the permission check rejects a tap when there is no current screenshot. Several taps can go in one message if each is followed by its own `screenshot`.
 
 [features/README.md](features/README.md) lists the features and the recipe for each.
